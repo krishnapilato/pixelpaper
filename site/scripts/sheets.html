@@ -1,0 +1,720 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Sample sheets</title>
+<!--
+	Draws the sample documents: no photograph and no real manuscript is used. Open it in a browser;
+	`await drawAll()` returns one JPEG data URL per sheet, saved as public/sheets/NN.jpg.
+-->
+<script type="module">
+	const W = 900,
+		H = 1200;
+
+	function rng(seed) {
+		let s = seed | 0;
+		return () => {
+			s = (s + 0x6d2b79f5) | 0;
+			let t = Math.imul(s ^ (s >>> 15), 1 | s);
+			t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+			return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+		};
+	}
+
+	/* ---- paper ---- */
+	function noiseField(random, cells) {
+		const n = cells + 2,
+			grid = Float32Array.from({ length: n * n }, random);
+		return (u, v) => {
+			const x = u * cells,
+				y = v * cells,
+				xi = x | 0,
+				yi = y | 0;
+			const fx = x - xi,
+				fy = y - yi,
+				sx = fx * fx * (3 - 2 * fx),
+				sy = fy * fy * (3 - 2 * fy);
+			const a = grid[yi * n + xi],
+				b = grid[yi * n + xi + 1],
+				c = grid[(yi + 1) * n + xi],
+				d = grid[(yi + 1) * n + xi + 1];
+			return (a + (b - a) * sx) * (1 - sy) + (c + (d - c) * sx) * sy;
+		};
+	}
+
+	function paper(ctx, random, [r, g, b], age) {
+		const image = ctx.createImageData(W, H),
+			px = image.data;
+		const fields = [3, 7, 19, 60].map((n) => noiseField(random, n));
+		const laid = 5.6 + random();
+		for (let y = 0; y < H; y++)
+			for (let x = 0; x < W; x++) {
+				const u = x / W,
+					v = y / H;
+				const cloud =
+					fields[0](u, v) * 0.5 + fields[1](u, v) * 0.28 + fields[2](u, v) * 0.14 + fields[3](u, v) * 0.08 - 0.5;
+				const edge = Math.min(u, 1 - u, (v * H) / W, ((1 - v) * H) / W);
+				const worn = Math.exp(-edge * (22 + 12 * fields[2](u, v))) * age;
+				const lines =
+					Math.sin((y / laid) * Math.PI * 2) * 0.006 + (Math.abs(((x / 96) % 1) - 0.5) < 0.012 ? -0.012 : 0);
+				const grain = (random() - 0.5) * 0.035;
+				const lamp = 1.05 - 0.13 * Math.hypot(u - 0.32, v - 0.24);
+				const k = (1 + cloud * 0.16 * age + lines + grain - worn * 0.3) * lamp,
+					at = (y * W + x) * 4;
+				px[at] = r * k;
+				px[at + 1] = g * k * (1 - worn * 0.07 - cloud * 0.02);
+				px[at + 2] = b * k * (1 - worn * 0.2 - Math.max(0, -cloud) * 0.1);
+				px[at + 3] = 255;
+			}
+		ctx.putImageData(image, 0, 0);
+		for (let i = 0; i < 26 * age; i++) {
+			const x = random() * W,
+				y = random() * H,
+				s = 1.5 + random() ** 4 * 22,
+				f = ctx.createRadialGradient(x, y, 0, x, y, s);
+			f.addColorStop(0, `rgb(112 70 28 / ${12 + random() * 16}%)`);
+			f.addColorStop(1, 'rgb(112 70 28 / 0%)');
+			ctx.fillStyle = f;
+			ctx.fillRect(x - s, y - s, s * 2, s * 2);
+		}
+		if (random() < 0.5 * age) {
+			const x = W * (0.6 + random() * 0.4),
+				y = H * (0.7 + random() * 0.4),
+				R = 130 + random() * 120;
+			const t = ctx.createRadialGradient(x, y, R * 0.6, x, y, R);
+			t.addColorStop(0, 'rgb(120 84 40 / 7%)');
+			t.addColorStop(0.86, 'rgb(120 84 40 / 10%)');
+			t.addColorStop(0.95, 'rgb(96 62 26 / 26%)');
+			t.addColorStop(1, 'rgb(96 62 26 / 0%)');
+			ctx.fillStyle = t;
+			ctx.fillRect(0, 0, W, H);
+		}
+	}
+
+	function fold(ctx, y) {
+		const g = ctx.createLinearGradient(0, y - 16, 0, y + 16);
+		g.addColorStop(0, 'rgb(60 40 20 / 0%)');
+		g.addColorStop(0.48, 'rgb(60 40 20 / 16%)');
+		g.addColorStop(0.52, 'rgb(255 250 235 / 22%)');
+		g.addColorStop(1, 'rgb(255 250 235 / 0%)');
+		ctx.fillStyle = g;
+		ctx.fillRect(0, y - 16, W, 32);
+	}
+
+	function gutter(ctx, left) {
+		const g = left ? ctx.createLinearGradient(0, 0, 110, 0) : ctx.createLinearGradient(W, 0, W - 110, 0);
+		g.addColorStop(0, 'rgb(34 22 12 / 62%)');
+		g.addColorStop(0.25, 'rgb(50 34 18 / 24%)');
+		g.addColorStop(1, 'rgb(50 34 18 / 0%)');
+		ctx.fillStyle = g;
+		ctx.fillRect(0, 0, W, H);
+	}
+
+	/* ---- a pen: wide down, thin across, like a cut quill ---- */
+	function pen(ctx, random, ink, size) {
+		const nib = -0.62;
+		let flow = 1;
+		return (points) => {
+			for (let i = 1; i < points.length; i++) {
+				const [x0, y0] = points[i - 1],
+					[x1, y1] = points[i];
+				const turn = Math.abs(Math.sin(Math.atan2(y1 - y0, x1 - x0) - nib));
+				flow = Math.min(1, Math.max(0.5, flow + (random() - 0.52) * 0.06));
+				if (random() < 0.004) flow = 1;
+				ctx.strokeStyle = `rgb(${ink} / ${52 + 40 * flow}%)`;
+				ctx.lineWidth = size * (0.045 + 0.125 * turn) * (0.8 + 0.3 * flow);
+				ctx.beginPath();
+				ctx.moveTo(x0, y0);
+				ctx.lineTo(x1, y1);
+				ctx.stroke();
+			}
+		};
+	}
+
+	function curve(points, steps = 9) {
+		const out = [];
+		for (let i = 0; i < points.length - 1; i++) {
+			const p0 = points[Math.max(0, i - 1)],
+				p1 = points[i],
+				p2 = points[i + 1],
+				p3 = points[Math.min(points.length - 1, i + 2)];
+			for (let s = 0; s < steps; s++) {
+				const t = s / steps,
+					t2 = t * t,
+					t3 = t2 * t;
+				out.push(
+					[0, 1].map(
+						(k) =>
+							0.5 *
+							(2 * p1[k] +
+								(p2[k] - p0[k]) * t +
+								(2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
+								(3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t3)
+					)
+				);
+			}
+		}
+		out.push(points.at(-1));
+		return out;
+	}
+
+	/** Strokes in x-heights: x to the right, y up. Every letter starts and ends near the line. */
+	const LETTERS = {
+		i: [
+			[0, 0.1],
+			[0.22, 1],
+			[0.2, 0.15],
+			[0.42, 0.12]
+		],
+		n: [
+			[0, 0.1],
+			[0.16, 1],
+			[0.12, 0],
+			[0.4, 1],
+			[0.48, 0.15],
+			[0.68, 0.12]
+		],
+		m: [
+			[0, 0.1],
+			[0.16, 1],
+			[0.12, 0],
+			[0.38, 1],
+			[0.38, 0],
+			[0.64, 1],
+			[0.7, 0.15],
+			[0.9, 0.12]
+		],
+		u: [
+			[0, 0.5],
+			[0.16, 1],
+			[0.16, 0.1],
+			[0.44, 0.15],
+			[0.56, 1],
+			[0.54, 0.12],
+			[0.74, 0.12]
+		],
+		o: [
+			[0, 0.2],
+			[0.34, 0.98],
+			[0.06, 0.55],
+			[0.22, 0],
+			[0.5, 0.45],
+			[0.34, 0.98],
+			[0.62, 0.8]
+		],
+		a: [
+			[0, 0.2],
+			[0.46, 0.92],
+			[0.2, 1],
+			[0.06, 0.4],
+			[0.22, 0],
+			[0.46, 0.6],
+			[0.5, 1],
+			[0.5, 0.12],
+			[0.7, 0.12]
+		],
+		e: [
+			[0, 0.25],
+			[0.3, 0.62],
+			[0.24, 1],
+			[0.07, 0.5],
+			[0.24, 0],
+			[0.52, 0.2]
+		],
+		r: [
+			[0, 0.1],
+			[0.18, 1],
+			[0.15, 0],
+			[0.18, 0.7],
+			[0.44, 1],
+			[0.56, 0.85]
+		],
+		l: [
+			[0, 0.2],
+			[0.34, 1.5],
+			[0.28, 2.35],
+			[0.14, 1.8],
+			[0.18, 0.1],
+			[0.42, 0.12]
+		],
+		d: [
+			[0, 0.3],
+			[0.4, 0.92],
+			[0.12, 0.9],
+			[0.08, 0.2],
+			[0.3, 0],
+			[0.5, 1],
+			[0.2, 2.1],
+			[0.02, 2.2]
+		],
+		t: [
+			[0, 0.2],
+			[0.22, 1.6],
+			[0.18, 0.1],
+			[0.42, 0.14]
+		],
+		s: [
+			[0, 0.1],
+			[0.28, 1.05],
+			[0.36, 0.4],
+			[0.16, 0],
+			[0.5, 0.18]
+		],
+		S: [
+			[0, -0.9],
+			[0.14, -1],
+			[0.22, 0.6],
+			[0.34, 2.1],
+			[0.52, 2.2]
+		],
+		p: [
+			[0, 0.2],
+			[0.18, 1],
+			[0.12, -1.25],
+			[0.2, 0.7],
+			[0.46, 1],
+			[0.5, 0.2],
+			[0.24, 0],
+			[0.62, 0.16]
+		],
+		g: [
+			[0, 0.3],
+			[0.42, 0.95],
+			[0.12, 0.85],
+			[0.14, 0.1],
+			[0.42, 0.5],
+			[0.42, -0.9],
+			[0.1, -1.3],
+			[-0.02, -0.9],
+			[0.6, 0.2]
+		],
+		h: [
+			[0, 0.2],
+			[0.32, 1.7],
+			[0.24, 2.3],
+			[0.12, 1.4],
+			[0.1, 0],
+			[0.36, 1],
+			[0.46, 0.4],
+			[0.3, -0.4]
+		],
+		c: [
+			[0, 0.3],
+			[0.36, 0.95],
+			[0.1, 0.7],
+			[0.16, 0.05],
+			[0.5, 0.2]
+		],
+		v: [
+			[0, 0.8],
+			[0.14, 1],
+			[0.24, 0],
+			[0.48, 1],
+			[0.6, 0.85]
+		]
+	};
+	const WORDS =
+		'anno domini millesimo die mensis predicti coram notario et testibus infrascriptis item in loco dicti monasterii sancti petri de terra nostra dedit et concessit omnia bona mobilia que sunt apud ecclesiam maiorem presentibus dominis consulibus et aliis pluribus cum voluntate capituli super altare et portas civitatis usque ad flumen'.split(
+			' '
+		);
+
+	function word(write, random, text, x, y, size, slant) {
+		let at = x;
+		for (const raw of text) {
+			const ch =
+				raw === 's' && random() < 0.35
+					? 'S'
+					: raw === 'b'
+						? 'l'
+						: raw === 'q'
+							? 'g'
+							: raw === 'f'
+								? 'S'
+								: raw === 'x'
+									? 'v'
+									: raw;
+			const shape = LETTERS[ch] ?? LETTERS.n;
+			const wide = Math.max(...shape.map(([px]) => px));
+			const k = 0.92 + random() * 0.16;
+			write(
+				curve(
+					shape.map(([px, py]) => [
+						at + px * size * 0.86 + py * size * slant,
+						y - py * size * k + (random() - 0.5) * size * 0.05
+					])
+				)
+			);
+			at += wide * size * 0.83;
+		}
+		return at;
+	}
+
+	function block(ctx, random, o) {
+		const write = pen(ctx, random, o.ink, o.size);
+		ctx.lineCap = 'round';
+		let w = Math.floor(random() * WORDS.length),
+			y = o.top;
+		while (y < o.bottom) {
+			let x = o.left + (o.indent && y === o.top ? o.indent : 0) + (random() - 0.5) * 5;
+			const drift = (random() - 0.5) * 0.008,
+				end = o.right - random() * 18;
+			while (x < end) {
+				const text = WORDS[w++ % WORDS.length];
+				if (x + text.length * o.size * 0.42 > o.right + 8) break;
+				x =
+					word(write, random, text, x, y + (x - o.left) * drift, o.size, o.slant ?? 0.2) +
+					o.size * (0.5 + random() * 0.25);
+			}
+			y += o.lead;
+		}
+		return y;
+	}
+
+	function folio(ctx, random, text) {
+		ctx.save();
+		ctx.fillStyle = 'rgb(60 60 66 / 62%)';
+		ctx.font = 'italic 30px Georgia, serif';
+		ctx.translate(W - 96, 78);
+		ctx.rotate(-0.04);
+		ctx.fillText(text, 0, 0);
+		ctx.restore();
+	}
+
+	function initial(ctx, random, x, y, s, ch, color) {
+		ctx.save();
+		ctx.font = `${s}px Georgia, serif`;
+		ctx.fillStyle = `rgb(${color} / 82%)`;
+		ctx.textBaseline = 'alphabetic';
+		ctx.fillText(ch, x, y);
+		ctx.strokeStyle = `rgb(${color} / 46%)`;
+		ctx.lineWidth = 2.2;
+		for (let i = 0; i < 7; i++) {
+			ctx.beginPath();
+			const a = x - 12 - i * 4,
+				t = y - s * 0.72 + i * 13;
+			ctx.moveTo(a, t);
+			ctx.bezierCurveTo(a - 24, t + 60, a + 18, t + 110, a - 14 + random() * 10, t + 190 + random() * 60);
+			ctx.stroke();
+		}
+		ctx.restore();
+	}
+
+	const INK = '58 36 18',
+		IRON = '40 30 26',
+		RED = '150 42 28';
+
+	const SHEETS = [
+		(c, r, n) => {
+			paper(c, r, [226, 208, 170], 1);
+			block(c, r, { ink: INK, size: 21, lead: 58, left: 150, right: 770, top: 270, bottom: 1060, indent: 120 });
+			initial(c, r, 150, 300, 150, 'I', RED);
+			block(c, r, { ink: INK, size: 12, lead: 30, left: 26, right: 128, top: 520, bottom: 700 });
+			folio(c, r, '4');
+			gutter(c, true);
+		},
+		(c, r) => {
+			paper(c, r, [222, 203, 166], 1.1);
+			block(c, r, { ink: INK, size: 21, lead: 57, left: 140, right: 760, top: 150, bottom: 1080 });
+			gutter(c, false);
+		},
+		(c, r) => {
+			paper(c, r, [231, 217, 184], 0.8);
+			block(c, r, { ink: IRON, size: 17, lead: 43, left: 120, right: 440, top: 160, bottom: 1060, slant: 0.12 });
+			block(c, r, { ink: IRON, size: 17, lead: 43, left: 490, right: 810, top: 160, bottom: 1060, slant: 0.12 });
+			folio(c, r, '5');
+			gutter(c, true);
+		},
+		(c, r) => {
+			paper(c, r, [214, 190, 146], 1.4);
+			block(c, r, { ink: '74 44 20', size: 26, lead: 74, left: 130, right: 780, top: 190, bottom: 820, slant: 0.28 });
+			block(c, r, { ink: '74 44 20', size: 34, lead: 90, left: 430, right: 760, top: 960, bottom: 1000, slant: 0.32 });
+			fold(c, 398);
+			fold(c, 802);
+		},
+		/* account book */ (c, r) => {
+			paper(c, r, [229, 214, 180], 0.9);
+			c.strokeStyle = 'rgb(150 60 44 / 42%)';
+			c.lineWidth = 1.6;
+			for (const x of [110, 560, 660, 760]) {
+				c.beginPath();
+				c.moveTo(x, 120);
+				c.lineTo(x + 3, 1120);
+				c.stroke();
+			}
+			const w = pen(c, r, INK, 17);
+			c.lineCap = 'round';
+			let k = 3;
+			for (let y = 190; y < 1090; y += 46) {
+				let x = 130;
+				while (x < 470) x = word(w, r, WORDS[k++ % WORDS.length], x, y, 16, 0.2) + 12;
+				c.font = 'italic 30px Georgia, serif';
+				c.fillStyle = `rgb(${INK} / 74%)`;
+				for (const cx of [588, 688, 784])
+					if (r() < 0.85) c.fillText(String(Math.floor(r() * 19) + 1), cx + r() * 10, y + 2);
+			}
+			folio(c, r, '12');
+			gutter(c, true);
+		},
+		/* music */ (c, r) => {
+			paper(c, r, [233, 219, 186], 0.9);
+			for (let s = 0; s < 7; s++) {
+				const y = 150 + s * 140;
+				c.strokeStyle = `rgb(${RED} / 62%)`;
+				c.lineWidth = 2;
+				for (let l = 0; l < 4; l++) {
+					c.beginPath();
+					c.moveTo(96, y + l * 17 + r() * 2);
+					c.lineTo(806, y + l * 17 + r() * 3);
+					c.stroke();
+				}
+				c.fillStyle = `rgb(${IRON} / 86%)`;
+				let at = 1 + Math.floor(r() * 3);
+				for (let x = 150; x < 780; x += 30 + r() * 34) {
+					at = Math.max(-0.5, Math.min(3.5, at + (Math.floor(r() * 3) - 1) * 0.5));
+					c.save();
+					c.translate(x, y + at * 17);
+					c.rotate(r() < 0.3 ? 0.78 : 0);
+					c.fillRect(-8, -8, 16, 16);
+					c.restore();
+					if (r() < 0.25) {
+						c.fillRect(x + 6, y + at * 17, 2.4, 44);
+					}
+				}
+				const w = pen(c, r, IRON, 18);
+				c.lineCap = 'round';
+				let x = 120,
+					k = s * 5;
+				while (x < 730) x = word(w, r, WORDS[k++ % WORDS.length], x, y + 98, 17, 0.06) + 30 + r() * 30;
+			}
+			initial(c, r, 60, 224, 120, 'G', '34 62 120');
+			gutter(c, false);
+		},
+		/* map */ (c, r) => {
+			paper(c, r, [222, 200, 156], 1.2);
+			const coast = [];
+			let a = 200;
+			for (let y = 70; y < 1140; y += 16) {
+				a += (r() - 0.5) * 46;
+				a = Math.max(130, Math.min(420, a));
+				coast.push([a, y]);
+			}
+			const path = curve(coast, 5);
+			for (let k = 0; k < 5; k++) {
+				c.strokeStyle = `rgb(70 92 104 / ${34 - k * 6}%)`;
+				c.lineWidth = 2;
+				c.beginPath();
+				path.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x - k * 9, y));
+				c.stroke();
+			}
+			c.strokeStyle = `rgb(${INK} / 86%)`;
+			c.lineWidth = 3;
+			c.beginPath();
+			path.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y));
+			c.stroke();
+			for (let i = 0; i < 46; i++) {
+				const x = 480 + r() * 340,
+					y = 180 + r() * 800,
+					s = 12 + r() * 12;
+				c.lineWidth = 2;
+				c.strokeStyle = `rgb(${INK} / 62%)`;
+				c.beginPath();
+				c.moveTo(x - s, y);
+				c.quadraticCurveTo(x - s * 0.2, y - s * 1.9, x + s, y);
+				c.stroke();
+				for (let h = 0; h < 4; h++) {
+					c.lineWidth = 1;
+					c.beginPath();
+					c.moveTo(x + s * (0.1 + h * 0.2), y - s * (0.9 - h * 0.2));
+					c.lineTo(x + s * (0.3 + h * 0.2), y);
+					c.stroke();
+				}
+			}
+			c.strokeStyle = 'rgb(70 104 128 / 72%)';
+			c.lineWidth = 3.4;
+			c.beginPath();
+			let rx = 780,
+				ry = 200;
+			c.moveTo(rx, ry);
+			while (rx > 340) {
+				rx -= 34;
+				ry += (r() - 0.2) * 44;
+				c.lineTo(rx, ry);
+			}
+			c.stroke();
+			c.translate(190, 980);
+			c.strokeStyle = `rgb(${RED} / 80%)`;
+			for (let k = 0; k < 16; k++) {
+				c.rotate(Math.PI / 8);
+				c.lineWidth = k % 4 ? 1.2 : 2.6;
+				c.beginPath();
+				c.moveTo(0, 0);
+				c.lineTo(0, -(k % 4 ? 46 : 78));
+				c.stroke();
+			}
+			c.beginPath();
+			c.arc(0, 0, 40, 0, 7);
+			c.stroke();
+			c.setTransform(1, 0, 0, 1, 0, 0);
+			const w = pen(c, r, INK, 20);
+			c.lineCap = 'round';
+			for (const [t, x, y] of [
+				['sancti', 480, 330],
+				['petri', 560, 620],
+				['monasterii', 500, 820],
+				['flumen', 600, 250]
+			])
+				word(w, r, t, x, y, 20, 0.1);
+			fold(c, 600);
+		},
+		/* printed */ (c, r) => {
+			paper(c, r, [235, 224, 196], 0.7);
+			c.fillStyle = `rgb(${IRON} / 88%)`;
+			c.textAlign = 'center';
+			c.font = '54px Georgia, serif';
+			c.fillText('DE ARTE', 450, 220);
+			c.font = 'italic 38px Georgia, serif';
+			c.fillText('legendi et conservandi', 450, 284);
+			c.fillText('libros veteres', 450, 334);
+			c.lineWidth = 1.5;
+			c.strokeStyle = `rgb(${IRON} / 70%)`;
+			c.strokeRect(390, 372, 120, 1);
+			c.font = '25px Georgia, serif';
+			c.textAlign = 'left';
+			let k = 0;
+			for (let y = 450; y < 900; y += 40) {
+				let x = 160;
+				while (true) {
+					const t = WORDS[k % WORDS.length] + ' ';
+					const m = c.measureText(t).width;
+					if (x + m > 750) break;
+					c.globalAlpha = 0.78 + r() * 0.2;
+					c.fillText(t, x, y + (r() - 0.5) * 1.5);
+					x += m + r();
+					k++;
+				}
+			}
+			c.globalAlpha = 1;
+			c.textAlign = 'center';
+			c.font = '32px Georgia, serif';
+			c.fillText('APVD  OFFICINAM  NOVAM', 450, 1030);
+			c.font = 'italic 26px Georgia, serif';
+			c.fillText('M DC XLI', 450, 1078);
+			c.textAlign = 'left';
+			gutter(c, true);
+		},
+		/* botanical */ (c, r) => {
+			paper(c, r, [232, 221, 190], 0.8);
+			c.lineCap = 'round';
+			const stem = curve(
+				[
+					[450, 1010],
+					[438, 860],
+					[470, 700],
+					[446, 540],
+					[462, 330]
+				],
+				20
+			);
+			c.strokeStyle = 'rgb(70 88 46 / 88%)';
+			c.lineWidth = 6;
+			c.beginPath();
+			stem.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y));
+			c.stroke();
+			for (let i = 0; i < 14; i++) {
+				const [x, y] = stem[6 + i * 4] ?? stem.at(-1),
+					side = i % 2 ? 1 : -1,
+					l = 180 - i * 8,
+					up = 60 + r() * 40;
+				c.beginPath();
+				c.moveTo(x, y);
+				c.bezierCurveTo(x + side * l * 0.3, y - up - 46, x + side * l * 0.8, y - up - 30, x + side * l, y - up);
+				c.bezierCurveTo(x + side * l * 0.8, y - up + 48, x + side * l * 0.3, y + 10, x, y);
+				const g = c.createLinearGradient(x, y, x + side * l, y - up);
+				g.addColorStop(0, 'rgb(74 92 44 / 78%)');
+				g.addColorStop(1, 'rgb(126 136 74 / 62%)');
+				c.fillStyle = g;
+				c.fill();
+				c.lineWidth = 1.4;
+				c.strokeStyle = 'rgb(48 58 30 / 70%)';
+				c.stroke();
+				c.beginPath();
+				c.moveTo(x, y);
+				c.quadraticCurveTo(x + side * l * 0.5, y - up * 0.8, x + side * l * 0.96, y - up);
+				c.stroke();
+			}
+			for (let p = 0; p < 9; p++) {
+				c.save();
+				c.translate(462, 300);
+				c.rotate((p / 9) * 6.283);
+				c.beginPath();
+				c.moveTo(0, 0);
+				c.bezierCurveTo(34, -40, 30, -104, 0, -122);
+				c.bezierCurveTo(-30, -104, -34, -40, 0, 0);
+				c.fillStyle = `rgb(${150 + r() * 24} ${52 + r() * 20} ${58 + r() * 20} / 74%)`;
+				c.fill();
+				c.lineWidth = 1.2;
+				c.strokeStyle = 'rgb(92 26 30 / 62%)';
+				c.stroke();
+				c.restore();
+			}
+			c.fillStyle = 'rgb(190 148 52 / 92%)';
+			c.beginPath();
+			c.arc(462, 300, 24, 0, 7);
+			c.fill();
+			const w = pen(c, r, INK, 22);
+			word(w, r, 'rosa', 330, 1100, 24, 0.22);
+			word(w, r, 'civitatis', 440, 1100, 24, 0.22);
+			folio(c, r, '31');
+		},
+		(c, r) => {
+			paper(c, r, [219, 198, 158], 1.2);
+			block(c, r, { ink: INK, size: 19, lead: 50, left: 130, right: 780, top: 160, bottom: 640 });
+			block(c, r, { ink: RED, size: 19, lead: 50, left: 130, right: 620, top: 700, bottom: 740 });
+			block(c, r, { ink: INK, size: 19, lead: 50, left: 130, right: 780, top: 790, bottom: 1080 });
+			folio(c, r, '6');
+			gutter(c, true);
+		},
+		(c, r) => {
+			paper(c, r, [226, 209, 172], 1);
+			block(c, r, { ink: IRON, size: 15, lead: 37, left: 110, right: 790, top: 130, bottom: 1110, slant: 0.24 });
+			gutter(c, false);
+		},
+		/* letter with seal */ (c, r) => {
+			paper(c, r, [228, 209, 170], 1.1);
+			block(c, r, { ink: INK, size: 23, lead: 64, left: 120, right: 790, top: 180, bottom: 760, slant: 0.26 });
+			const g = c.createRadialGradient(610, 920, 8, 630, 950, 110);
+			g.addColorStop(0, '#c4503c');
+			g.addColorStop(0.6, '#94281c');
+			g.addColorStop(1, '#5c140e');
+			c.fillStyle = g;
+			c.beginPath();
+			for (let k = 0; k <= 40; k++) {
+				const a = (k / 40) * 6.283,
+					R = 88 + Math.sin(k * 1.7) * 6 + r() * 5;
+				c[k ? 'lineTo' : 'moveTo'](630 + Math.cos(a) * R, 950 + Math.sin(a) * R);
+			}
+			c.shadowColor = 'rgb(40 10 6 / 60%)';
+			c.shadowBlur = 16;
+			c.shadowOffsetY = 6;
+			c.fill();
+			c.shadowColor = 'transparent';
+			c.strokeStyle = 'rgb(60 12 8 / 70%)';
+			c.lineWidth = 4;
+			c.beginPath();
+			c.arc(630, 950, 58, 0, 7);
+			c.stroke();
+			c.font = '70px Georgia, serif';
+			c.fillStyle = 'rgb(70 16 10 / 80%)';
+			c.textAlign = 'center';
+			c.fillText('P', 630, 974);
+			c.textAlign = 'left';
+			fold(c, 600);
+		}
+	];
+
+	globalThis.drawAll = async () =>
+		SHEETS.map((draw, i) => {
+			const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
+			const ctx = canvas.getContext('2d', { willReadFrequently: true });
+			draw(ctx, rng(1000 + i * 77), i);
+			return canvas.toDataURL('image/jpeg', 0.8);
+		});
+</script>

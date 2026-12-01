@@ -1,0 +1,59 @@
+# Publishes the page of the new PixelPaper (site/) and, under /guide/, the guide of the app that is on Google Play
+# today (web/, plain HTML and CSS).
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'web/**', '.github/workflows/deploy.yml']
+  pull_request:
+    paths: ['site/**', 'web/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    env:
+      SITE_BASE: /pixelpaper
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '>=26.14.0'
+          check-latest: true
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      # Types, lint, format, unused code, build, size budgets, browser tests.
+      - run: npm run ci
+      - run: cp -r ../web dist/guide
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

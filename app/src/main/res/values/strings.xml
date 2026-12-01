@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">PixelPaper</string>
+
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_share">Share</string>
+    <string name="action_save">Save a copy</string>
+    <string name="action_print">Print</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_details">Details</string>
+    <string name="action_trash">Move to trash</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_delete_forever">Delete forever</string>
+    <string name="action_clear_selection">Clear selection</string>
+    <string name="action_select">Select</string>
+    <string name="action_done">Done</string>
+
+    <string name="table_camera">Open camera</string>
+    <string name="table_import">Import</string>
+    <string name="table_import_photos">Photos from this phone</string>
+    <string name="table_import_pdf">PDF files</string>
+    <string name="table_search">Search names and folders</string>
+    <string name="table_search_clear">Clear search</string>
+    <string name="table_all">All</string>
+    <string name="table_photos">Photos</string>
+    <string name="table_documents">Documents</string>
+    <string name="table_sort">Sort</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_largest">Largest first</string>
+    <string name="table_empty_title">An empty table</string>
+    <string name="table_empty_body">Photograph a page or bring in what you already have. Photos and documents lie here together.</string>
+    <string name="table_nothing_title">Nothing found</string>
+    <string name="table_nothing_body">Try another name, or show everything again.</string>
+    <string name="table_create_pdf">Create PDF</string>
+    <string name="untitled">Untitled</string>
+    <string name="photo_description">Photo, %1$s</string>
+    <string name="document_description">Document %1$s, %2$s</string>
+    <string name="picked_as">Picked as number %1$d</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="moved_to_trash">
+        <item quantity="one">Moved to trash</item>
+        <item quantity="other">%1$d items moved to trash</item>
+    </plurals>
+    <plurals name="restored">
+        <item quantity="one">Restored</item>
+        <item quantity="other">%1$d items restored</item>
+    </plurals>
+    <plurals name="imported">
+        <item quantity="one">Imported</item>
+        <item quantity="other">%1$d items imported</item>
+    </plurals>
+    <plurals name="import_failed">
+        <item quantity="one">%1$d file could not be read</item>
+        <item quantity="other">%1$d files could not be read</item>
+    </plurals>
+
+    <string name="work_creating">Creating your PDF</string>
+    <string name="work_importing">Importing</string>
+    <string name="work_preparing">Preparing the copy</string>
+    <string name="work_saving">Saving</string>
+    <string name="work_count">%1$d of %2$d</string>
+    <string name="saved">Saved</string>
+
+    <string name="error_space">Not enough free space. Free some up and try again.</string>
+    <string name="error_too_large">That file is too large.</string>
+    <string name="error_unreadable">That file can not be opened.</string>
+    <string name="error_generic">Something went wrong. Nothing was lost.</string>
+    <string name="error_no_app">No app can open this.</string>
+    <string name="error_sealed">PDF files are sealed: pick photos or documents made here.</string>
+
+    <string name="viewer_edit">Edit</string>
+    <string name="viewer_rotate">Rotate</string>
+    <string name="viewer_remove_page">Remove page</string>
+
+    <string name="details_folder">Folder</string>
+    <string name="details_date">Added</string>
+    <string name="details_size">Size</string>
+    <string name="details_resolution">Resolution</string>
+    <string name="details_resolution_value">%1$d × %2$d</string>
+    <string name="details_pages">Pages</string>
+
+    <string name="document_reorder_hint">Hold a page and drag it to move it</string>
+    <string name="document_rename_title">Name on the band</string>
+    <string name="document_page">Page %1$d</string>
+
+    <string name="trash_title">Trash</string>
+    <string name="trash_note">Items stay here for 30 days, then they are deleted.</string>
+    <string name="trash_empty">Trash is empty</string>
+    <string name="trash_empty_action">Empty trash</string>
+    <string name="trash_confirm_title">Delete forever?</string>
+    <string name="trash_confirm_body">This can not be undone.</string>
+    <string name="trash_emptied">Trash emptied</string>
+
+    <string name="storage_title">Free up space</string>
+    <string name="storage_used">Used by PixelPaper</string>
+    <string name="storage_free">%1$s free on this phone</string>
+    <string name="storage_cache">Cache</string>
+    <string name="storage_cache_body">Previews. They come back by themselves and never pass %1$s.</string>
+    <string name="storage_cache_action">Clear cache</string>
+    <string name="storage_cache_cleared">Cache cleared</string>
+    <string name="storage_trash_body">Deleted items that can still be restored.</string>
+    <string name="storage_largest">Largest items</string>
+    <string name="storage_shared_note">Documents made from photos take no extra space: they share the same files.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_library">Library</string>
+    <string name="settings_look">Look</string>
+    <string name="settings_about">About</string>
+    <string name="settings_trash_body">%1$s, kept for 30 days</string>
+    <string name="settings_storage_body">%1$s used, %2$s of it cache</string>
+    <string name="settings_compact">Compact grid</string>
+    <string name="settings_compact_body">Smaller tiles, more on screen</string>
+    <string name="settings_camera_grid">Camera grid</string>
+    <string name="settings_camera_grid_body">Lines that help square a page</string>
+    <string name="settings_tutorial">How it works</string>
+    <string name="settings_tutorial_body">A short tour</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_body">No internet permission. Nothing can leave this phone unless you share it.</string>
+    <string name="settings_privacy_text">PixelPaper asks for the camera and nothing else. Android gives it no network, so it has no way to send anything. There is no account, no cloud and no measuring, and your files stay out of Google’s cloud backup.</string>
+    <string name="settings_licenses">Open source licenses</string>
+    <string name="settings_licenses_body">Everything here is built on these projects, under the Apache License 2.0.</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_author">Khova Krishna Pilato</string>
+    <string name="settings_author_body">With an idea by Stefano Pilato</string>
+
+    <string name="camera_permission_title">Camera access</string>
+    <string name="camera_permission_body">It is the only permission PixelPaper asks for. It locks the exposure and keeps the flash off.</string>
+    <string name="camera_permission_allow">Allow camera</string>
+    <string name="camera_permission_settings">Open settings</string>
+    <string name="camera_unavailable">The camera is not available.</string>
+    <string name="camera_shutter">Take the shot</string>
+    <string name="camera_locked">Exposure and white balance locked</string>
+    <string name="camera_unlocked">Lock exposure and white balance</string>
+    <string name="camera_flash">Flash always off</string>
+    <string name="camera_shelfmark_title">Shelfmark and folio</string>
+    <string name="camera_shelfmark">Shelfmark</string>
+    <string name="camera_folio">Next folio, such as 4r</string>
+    <string name="camera_shelfmark_body">Each shot takes the name and the folio counts itself.</string>
+
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_start">Start</string>
+    <string name="tutorial_1_title">Everything on one table</string>
+    <string name="tutorial_1_body">Loose photos and finished documents lie together. There is no archive to open and no gallery to leave.</string>
+    <string name="tutorial_2_title">A camera for reading rooms</string>
+    <string name="tutorial_2_body">Lock exposure and white balance once, and they hold from page to page. The flash never fires. Give a shelfmark and the folio counts itself.</string>
+    <string name="tutorial_3_title">Hold, then drag</string>
+    <string name="tutorial_3_body">Hold a photo and drag across the others in the order you want. Tap Create PDF and they become a document, without copying a single file.</string>
+    <string name="tutorial_4_title">Originals stay as shot</string>
+    <string name="tutorial_4_body">Turning a page or changing its light is a recipe, not a new file. The photograph underneath is never written over.</string>
+    <string name="tutorial_5_title">Yours, and only yours</string>
+    <string name="tutorial_5_body">No internet permission, so nothing leaves until you share it. What you delete waits 30 days in the trash.</string>
+
+    <string name="editor_crop">Crop</string>
+    <string name="editor_light">Light</string>
+    <string name="editor_color">Color</string>
+    <string name="editor_paper">Paper</string>
+    <string name="editor_draw">Draw</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_compare">Hold to see the original</string>
+    <string name="editor_more">More</string>
+    <string name="editor_original">Back to the original</string>
+    <string name="editor_copy">Copy light and color</string>
+    <string name="editor_copied">Copied. Pick photos on the table to paste it.</string>
+    <string name="editor_paste">Paste light and color</string>
+    <string name="editor_pasted">Light and color pasted</string>
+    <string name="editor_every_page">Save, with light and color on every page</string>
+    <string name="editor_discard_title">Discard changes?</string>
+    <string name="editor_discard_body">What you changed here will not be kept. The original stays as it is.</string>
+    <string name="editor_discard">Discard</string>
+    <string name="editor_flip">Flip</string>
+    <string name="editor_perspective">Perspective</string>
+    <string name="editor_perspective_off">Remove perspective</string>
+    <string name="editor_straighten">Straighten</string>
+    <string name="editor_contrast">Contrast</string>
+    <string name="editor_highlights">Highlights</string>
+    <string name="editor_shadows">Shadows</string>
+    <string name="editor_sharpness">Sharpness</string>
+    <string name="editor_saturation">Saturation</string>
+    <string name="editor_temperature">Warmth</string>
+    <string name="editor_tint">Tint</string>
+    <string name="editor_text_title">Text</string>
+    <string name="editor_color_swatch">Color %1$d</string>
+    <string name="editor_redact_note">Drag over what must not be read. Copies you share or save do not contain it. The original on this phone still does.</string>
+    <string name="ratio_free">Free</string>
+    <string name="ratio_a4" translatable="false">A4</string>
+    <string name="ratio_square" translatable="false">1:1</string>
+    <string name="ratio_43" translatable="false">4:3</string>
+    <string name="ratio_32" translatable="false">3:2</string>
+    <string name="ratio_169" translatable="false">16:9</string>
+    <string name="look_natural">Natural</string>
+    <string name="look_clean">Clean paper</string>
+    <string name="look_grey">Grey</string>
+    <string name="look_ink">Black and white</string>
+    <string name="look_negative">Negative</string>
+    <string name="tool_pen">Pen</string>
+    <string name="tool_highlighter">Highlighter</string>
+    <string name="tool_text">Write</string>
+    <string name="tool_arrow">Arrow</string>
+    <string name="tool_line">Line</string>
+    <string name="tool_rectangle">Rectangle</string>
+    <string name="tool_ellipse">Ellipse</string>
+    <string name="tool_redact">Redact</string>
+    <string name="tool_eraser">Eraser</string>
+</resources>

@@ -1,0 +1,21 @@
+# Build
+.gradle/
+.kotlin/
+build/
+dist/
+local.properties
+
+# Signing never enters the repository
+key.properties
+*.jks
+*.keystore
+
+# Editors and systems
+.idea/
+*.iml
+.DS_Store
+
+# Site
+node_modules/
+test-results/
+playwright-report/

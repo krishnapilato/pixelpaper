@@ -1,0 +1,1 @@
+{ "extends": "astro/tsconfigs/strictest", "include": ["src", "e2e", "*.config.*", ".astro/types.d.ts"] }

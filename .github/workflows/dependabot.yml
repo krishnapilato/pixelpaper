@@ -1,0 +1,38 @@
+# Merges the small updates of Dependabot once every check on them has passed. It never runs the code of the update.
+name: Dependabot
+
+on:
+  workflow_run:
+    workflows: [Android, Site]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      contains(github.event.workflow_run.head_branch, '/minor-and-patch-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Merge when nothing is failing or still running
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          author="$(gh pr view "$BRANCH" --json author --jq .author.login)"
+          test "$author" = "app/dependabot" || { echo "Not from Dependabot: $author"; exit 1; }
+          gh pr checks "$BRANCH" || { echo "Still waiting, or failing."; exit 0; }
+          gh pr merge "$BRANCH" --squash --delete-branch --match-head-commit "$COMMIT"
+          # A merge made by a workflow starts no other: the site is published from here.
+          case "$BRANCH" in */npm_and_yarn/*) gh workflow run deploy.yml --ref main ;; esac

@@ -1,0 +1,308 @@
+---
+import Base from '../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const names = [
+	'Opening of the deed',
+	'Deed, verso',
+	'Two columns',
+	'Folded letter',
+	'Account book',
+	'Chant',
+	'Map of the coast',
+	'Title page',
+	'Herbal',
+	'Rubric',
+	'Close hand',
+	'Letter with seal'
+];
+const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '0')}.jpg`);
+---
+
+<Base
+	title="PixelPaper for Android"
+	description="Photographs and documents on one table. Try the new PixelPaper for Android: gather sheets, change their order, and write a real PDF without touching the originals."
+>
+	<button
+		id="sound-toggle"
+		class="sound-toggle"
+		type="button"
+		aria-pressed="true"
+		aria-label="Sound effects"
+		title="Mute sound"
+	>
+		<svg
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.6"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<path d="M11 5 6 9H3v6h3l5 4Z" />
+			<path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+			<path class="sound-off" d="m16 9 5 6m0-6-5 6" />
+		</svg>
+	</button>
+	<canvas class="stage" aria-hidden="true"></canvas>
+	<div class="shade" aria-hidden="true"></div>
+	<div class="free" aria-hidden="true"></div>
+	<div class="badges" aria-hidden="true"></div>
+	<p id="live" class="status-note" role="status" aria-live="polite"></p>
+	<script type="application/json" id="sheets" set:html={JSON.stringify(sheets)} />
+	<script type="application/json" id="names" set:html={JSON.stringify(names)} />
+	<main>
+		<section id="table" class="table">
+			<div class="words">
+				<h1>Every page you photograph, on one table.</h1>
+				<p>
+					The new PixelPaper has no archive to open and no gallery to leave. Loose photographs and finished documents
+					lie together, and you work on them where they are.
+				</p>
+				<p class="try">Drag across the sheets in the order you want them.</p>
+				<button type="button" class="button large" id="gather-now">
+					Gather five for me
+				</button>
+				<fieldset id="pick" class="pick unseen">
+					<legend>Choose sheets</legend>
+					{names.map((name) => (
+						<label>
+							<input type="checkbox" /> {name}
+						</label>
+					))}
+				</fieldset>
+			</div>
+		</section>
+
+		<section id="gather">
+			<div class="words">
+				<h2>Pick pages up and they become a document.</h2>
+				<p>
+					The sheets come together, square their edges and close with a band. Bookbinders call folded sheets sewn as one
+					a gathering, and so do I. It stays on the table, among the photographs it was made from.
+				</p>
+				<p>
+					In the previous app this took a second screen, a dialog, a name and a wait. A name can come later: you write
+					it on the band.
+				</p>
+			</div>
+		</section>
+
+		<section id="list">
+			<div class="words">
+				<h2>Reordering moves a line, not a file.</h2>
+				<p>
+					A gathering is a list: which photographs, in which order, and what to change on each. Move one and the others
+					make room. Nothing is copied and nothing is compressed again.
+				</p>
+				<p class="try">Drag a sheet, or use the list. Tap one to open it.</p>
+				<ol id="order" class="order"></ol>
+				<template id="order-line">
+					<li>
+						<span></span>
+						<button type="button" class="icon" value="-1">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"></path>
+							</svg>
+						</button>
+						<button type="button" class="icon" value="1">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"></path>
+							</svg>
+						</button>
+					</li>
+				</template>
+			</div>
+		</section>
+
+		<section id="page">
+			<div class="words">
+				<h2>Changes are a recipe. The photograph stays as you shot it.</h2>
+				<p>
+					Saving an edit in the previous app replaced the picture. A scholar cannot go back to another city to shoot a
+					folio again, so this one never writes over an original. Undo reaches all the way back, always.
+				</p>
+				<div class="tools">
+					<p id="page-name" class="page-name"></p>
+					<label>
+						<span class="slider-label">
+							Light{' '}
+							<output id="light-value" for="light">
+								0
+							</output>
+						</span>
+						<input type="range" id="light" min="-40" max="40" value="0" />
+					</label>
+					<label>
+						<span class="slider-label">
+							Contrast{' '}
+							<output id="contrast-value" for="contrast">
+								0
+							</output>
+						</span>
+						<input type="range" id="contrast" min="-40" max="60" value="0" />
+					</label>
+					<div class="row">
+						<button type="button" class="button tonal" id="rotate">
+							Rotate
+						</button>
+						<button type="button" class="button tonal" id="original" aria-pressed="false">
+							Original
+						</button>
+						<button type="button" class="button quiet" id="reset-edits" disabled>
+							Reset edits
+						</button>
+						<button type="button" class="icon" id="previous" aria-label="Previous page">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M15.4 7.4 10.8 12l4.6 4.6L14 18l-6-6 6-6z"></path>
+							</svg>
+						</button>
+						<button type="button" class="icon" id="next" aria-label="Next page">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6-6-6z"></path>
+							</svg>
+						</button>
+					</div>
+					<p id="recipe" class="recipe"></p>
+				</div>
+			</div>
+		</section>
+
+		<section id="deliver">
+			<div class="words">
+				<h2>The PDF is written when you hand it over.</h2>
+				<p>
+					Each photograph’s bytes go into the file as they are, a little at a time, so a hundred pages never sit in
+					memory at once. This page does the same. Nothing leaves your device: the sheets are samples, and your browser
+					writes the file.
+				</p>
+				<div class="tools">
+					<button type="button" class="button large" id="write">
+						Write the PDF
+					</button>
+					<p id="result" class="result"></p>
+					<div id="made" class="made" hidden>
+						<div class="row">
+							<button type="button" class="button tonal" id="save-pdf">
+								Save the PDF
+							</button>
+							<button type="button" class="button tonal" id="save-zip">
+								Save everything
+							</button>
+						</div>
+						<p>
+							Everything means the PDF, the originals, an index with shelfmark and folio, and a checksum for each
+							photograph.
+						</p>
+						<ul id="hashes" class="hashes"></ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="camera">
+			<div class="finder" aria-hidden="true">
+				<i></i>
+				<i></i>
+				<i></i>
+				<i></i>
+				<b></b>
+			</div>
+			<div class="words">
+				<h2>A camera for reading rooms.</h2>
+				<p>
+					Exposure and white balance stay where you lock them from one folio to the next, as far as your phone allows.
+					The flash does not fire. Shelfmark and folio count themselves, so every file knows what it is.
+				</p>
+				<div class="tools">
+					<dl>
+						<div>
+							<dt>Next folio</dt>
+							<dd id="folio">Ms. 12, c. 4r</dd>
+						</div>
+						<div>
+							<dt>ISO</dt>
+							<dd>100</dd>
+						</div>
+						<div>
+							<dt>Shutter</dt>
+							<dd>1/60 s</dd>
+						</div>
+						<div>
+							<dt>White</dt>
+							<dd>4300 K</dd>
+						</div>
+						<div>
+							<dt>Flash</dt>
+							<dd>Always off</dd>
+						</div>
+					</dl>
+					<button type="button" class="button large" id="shutter">
+						Take the shot
+					</button>
+				</div>
+			</div>
+		</section>
+
+		<section id="open" class="open">
+			<div class="words wide">
+				<h2>I started again, on purpose.</h2>
+				<p>
+					The app on Google Play was made with Flutter, to reach Android and iPhone from one place. It reached Android.
+					So this one is written for Android alone, in Kotlin, with Jetpack Compose, Material 3 and the Android 17 SDK
+					(37.2). It is the only way to know what happens to every byte of a photograph.
+				</p>
+				<h3>Try it on your phone</h3>
+				<p>
+					The demo has the sheets of this page already on its table. It needs Android 15 or later, and Android will warn
+					you that it does not come from a store.
+				</p>
+				<p>
+					<a
+						class="button large"
+						href="https://github.com/krishnapilato/pixelpaper/releases/latest/download/PixelPaper-demo.apk"
+					>
+						Download the demo
+					</a>
+				</p>
+				<h3>What you can hold me to</h3>
+				<ul class="facts">
+					<li>
+						<strong>Originals are never written over.</strong> Cropped, turned or brightened, the file you shot is still
+						there.
+					</li>
+					<li>
+						<strong>No internet permission.</strong> No account, no cloud, nothing measured.{' '}
+						<a href={`${base}/privacy/`}>How privacy works</a>.
+					</li>
+					<li>
+						<strong>One permission: the camera.</strong> It is what lets the app lock the exposure and keep the flash
+						off.
+					</li>
+					<li>
+						<strong>Android 15 or later.</strong> On phones and tablets with a 64-bit processor.
+					</li>
+					<li>
+						<strong>Hiding means deleting.</strong> A redacted name is removed from the image, not covered.
+					</li>
+					<li>
+						<strong>What you have today comes along.</strong> It reads the library of the previous app.
+					</li>
+				</ul>
+				<p>
+					In the coming weeks: the folder with index and checksums, which this page already writes, finding the edges of
+					a page by itself, and the fixes you ask for.
+				</p>
+				<p>
+					What you touched here is a sketch of the app, made for the web. The sheets were drawn by a program: they are
+					not photographs of real documents. The PDF, the index and the checksums are real.
+				</p>
+			</div>
+		</section>
+	</main>
+</Base>
+
+<script>
+	import '../table/main.ts';
+</script>

@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelPaper — Guida completa</title>
+<meta name="description" content="Guida completa a PixelPaper: scanner di documenti e archivio PDF per Android. Scansione, fotocamera, editor delle pagine, cartelle, cestino, estrazione del testo. Tutto sul dispositivo.">
+<meta name="theme-color" content="#111318">
+<meta property="og:title" content="PixelPaper — Guida completa">
+<meta property="og:description" content="Scanner di documenti e archivio PDF per Android. I tuoi dati restano con te.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://krishnapilato.github.io/pixelpaper/guide/">
+<meta property="og:image" content="https://krishnapilato.github.io/pixelpaper/guide/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai alla guida</a>
+
+<header class="bar">
+  <div class="bar-inner">
+    <svg class="mark" viewBox="0 0 108 108" aria-hidden="true">
+      <rect width="108" height="108" rx="24" fill="#4C8DFF"/>
+      <rect x="31" y="32" width="28" height="40" rx="3" fill="#fff"/>
+      <rect x="62" y="52" width="10" height="10" rx="1.5" fill="#fff"/>
+      <rect x="74" y="65" width="7" height="7" rx="1" fill="#fff"/>
+    </svg>
+    <span class="name">PixelPaper</span>
+    <span class="spacer"></span>
+    <button id="toc-toggle" aria-expanded="false" aria-controls="toc">Indice</button>
+    <a class="ghost" href="https://github.com/krishnapilato/pixelpaper">GitHub</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div>
+    <p class="motto">I tuoi dati restano con te.</p>
+    <h1>Guida a PixelPaper</h1>
+    <p class="lead">
+      Scanner di documenti e archivio PDF per Android. Questa guida percorre
+      l’app dal primo scatto al PDF: conserva i dettagli di un libro storico,
+      modifica una foto alla volta e organizza le pagine prima di stampare.
+    </p>
+    <nav class="quick-paths" aria-label="Scegli da dove iniziare">
+      <a href="#scansione">Scansiona un documento <span aria-hidden="true">↗</span></a>
+      <a href="#galleria">Crea un PDF dalle foto <span aria-hidden="true">↗</span></a>
+      <a href="#editor">Modifica le pagine <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="chips">
+      <span class="chip">Android 7.0 e successivi</span>
+      <span class="chip">Interfaccia in italiano</span>
+      <span class="chip">Funziona offline</span>
+      <span class="chip">Nessun permesso fotocamera o archivio</span>
+    </div>
+
+    <div class="get" id="get">
+      <a class="btn" id="link-play" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.6 2.3a1 1 0 0 0-.5.9v17.6a1 1 0 0 0 .5.9l9.4-9.7-9.4-9.7Zm10.8 8.6 2.9-3-9.1-5.2 6.2 8.2Zm0 2.2-6.2 8.2 9.1-5.2-2.9-3Zm4.3-1.1-2.5-2.6-3 3.1 3 3.1 2.5-2.6a1.1 1.1 0 0 0 0-1Z"/></svg>
+        Scarica dal Play Store
+      </a>
+      <a class="btn ghost-btn" id="link-testing" href="#">Entra nel programma di test</a>
+    </div>
+    <p class="get-note" id="get-note">
+      Il programma di test dà le versioni in anteprima: si entra e si esce
+      quando vuoi, e resta lo stesso Play Store a occuparsi degli aggiornamenti.
+    </p>
+  </div>
+
+  <!-- Il logo stava già nella barra qui sopra: ripeterlo ingrandito non
+       aggiungeva niente. Qui serve mostrare l'app, non il suo marchio. -->
+  <div class="hero-art">
+    <div class="phone">
+      <img src="screenshots/02-archivio.jpg" width="420" height="935" decoding="async"
+           alt="L'archivio di PixelPaper con tre documenti PDF, ciascuno con anteprima, numero di pagine, dimensione e data.">
+    </div>
+  </div>
+</div>
+
+<section class="shots" aria-label="Schermate dell'app">
+  <div class="shots-head">
+    <h2>Le schermate principali</h2>
+    <div class="shots-nav">
+      <button type="button" id="shot-prev" aria-label="Schermata precedente">&#8249;</button>
+      <button type="button" id="shot-next" aria-label="Schermata successiva">&#8250;</button>
+    </div>
+  </div>
+
+  <div class="shots-track" id="shots-track" tabindex="0" aria-label="Galleria delle schermate, scorri o usa le frecce">
+<figure>
+      <img src="screenshots/02-archivio.jpg" alt="Archivio con tre documenti PDF" width="420" height="935" loading="lazy" decoding="async">
+      <figcaption><strong>Archivio</strong>Anteprima, pagine, dimensione e data. Ricerca, ordinamento e cartelle in alto.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/03-nome-pdf.jpg" alt="Richiesta del nome dopo la scansione" width="420" height="935" loading="lazy" decoding="async">
+      <figcaption><strong>Nome del PDF</strong>Si sceglie alla fine, quando hai gia visto cosa hai acquisito.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/04-visualizzatore.jpg" alt="Visualizzatore con una pagina del documento" width="420" height="935" loading="lazy" decoding="async">
+      <figcaption><strong>Visualizzatore</strong>Le pagine scorrono in verticale, ognuna con il suo zoom. Modifica, condividi, stampa, elimina.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/05-editor.jpg" alt="Editor delle pagine con la striscia delle miniature" width="420" height="935" loading="lazy" decoding="async">
+      <figcaption><strong>Editor</strong>La pagina intera a schermo e la striscia da cui si trascina per riordinare.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/06-galleria.jpg" alt="Galleria con quattro scatti" width="420" height="935" loading="lazy" decoding="async">
+      <figcaption><strong>Galleria</strong>Scatti a piena risoluzione. Un tocco sul pulsante scatta, due secondi premuto importa.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/07-schermo-intero.jpg" alt="Foto a schermo intero con le quattro azioni" width="420" height="935" loading="lazy" decoding="async">
+      <figcaption><strong>Schermo intero</strong>Informazioni, testo, modifica e condivisione. Si esce con uno swipe.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/08-impostazioni.jpg" alt="Impostazioni con spazio occupato e dati autore" width="420" height="935" loading="lazy" decoding="async">
+      <figcaption><strong>Impostazioni</strong>Cestino, spazio occupato, cache, guida, licenze e autore.</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots-dots" id="shots-dots" role="group" aria-label="Vai alla schermata"></div>
+</section>
+
+<div class="layout">
+
+  <nav class="toc" id="toc" aria-label="Indice della guida">
+    <ol>
+      <li><a href="#panoramica">Panoramica</a></li>
+      <li><a href="#scansione">Scansionare un documento</a></li>
+      <li><a href="#fotocamera">Fotocamera e importazione</a></li>
+      <li><a href="#galleria">Galleria e PDF da immagini</a></li>
+      <li><a href="#schermo-intero">Foto a schermo intero</a></li>
+      <li><a href="#testo">Estrarre il testo</a></li>
+      <li><a href="#archivio">Archivio</a></li>
+      <li><a href="#editor">Editor delle pagine</a></li>
+      <li><a href="#cartelle">Cartelle</a></li>
+      <li><a href="#cestino">Cestino</a></li>
+      <li><a href="#impostazioni">Impostazioni e spazio</a></li>
+      <li><a href="#privacy">Privacy e permessi</a></li>
+      <li><a href="#domande">Domande frequenti</a></li>
+    </ol>
+  </nav>
+
+  <main id="contenuto">
+
+    <!-- 1 -->
+    <section class="step" id="panoramica">
+      <p class="eyebrow">Panoramica</p>
+      <h2>Due schede, un pulsante che cambia significato</h2>
+      <p>
+        L'app ha due sole schede, in fondo allo schermo, e non ne avrà mai una
+        terza: <strong>Archivio</strong> conserva i documenti finiti, <strong>Galleria</strong>
+        conserva le foto grezze. Sono due materiali diversi, non due filtri
+        della stessa lista.
+      </p>
+      <p>
+        Si passa dall'una all'altra toccando la barra in basso oppure
+        <strong>scorrendo col dito</strong> verso destra o sinistra, come tra le
+        schede di qualsiasi app Android.
+      </p>
+
+      <div class="screen">
+        <div class="screen-bar"><span class="dot"></span> Archivio</div>
+        <div class="rail">
+          <span class="fchip sel">Tutti</span>
+          <span class="fchip">Fatture 12</span>
+          <span class="fchip">Università 4</span>
+          <span class="fchip dashed">Nuova cartella</span>
+        </div>
+        <div class="dock">
+          <span>Archivio</span><span>Galleria</span>
+        </div>
+      </div>
+
+      <p>
+        Il pulsante in basso a destra è uno solo e non ha etichetta, perché il
+        suo significato lo dice la scheda in cui ti trovi. Mentre scorri da una
+        scheda all'altra, la sua icona cambia seguendo il dito:
+      </p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Scheda</th><th>Il pulsante fa</th></tr></thead>
+        <tbody>
+          <tr><td>Archivio</td><td>Apre lo <strong>scanner</strong>: rileva i bordi del foglio e produce un PDF.</td></tr>
+          <tr><td>Galleria</td><td>Un tocco apre la <strong>fotocamera</strong>. Tenendolo premuto per <strong>2 secondi</strong> — il pulsante si riempie dal basso e vibra a ogni secondo — importi invece <strong>foto già sul telefono</strong>.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="tip">
+        <strong>Come scegliere.</strong> Se il risultato che vuoi è un documento
+        da archiviare o mandare a qualcuno, parti dall'Archivio. Se vuoi prima
+        di tutto <em>conservare l'immagine com'è</em> — una pagina fragile, un
+        inchiostro sbiadito, una foto da rivedere con calma — parti dalla
+        Galleria e il PDF lo costruisci dopo.
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="step" id="scansione">
+      <p class="eyebrow">Passo 1</p>
+      <h2>Scansionare un documento</h2>
+      <p>
+        Lo scanner è quello di Google (ML Kit): trova i bordi del foglio,
+        raddrizza la prospettiva e pulisce ombre e dominanti di colore. È il
+        percorso più veloce e nella maggior parte dei casi è anche il migliore.
+      </p>
+
+      <ol class="howto">
+        <li>Nella scheda <strong>Archivio</strong>, tocca il pulsante blu in basso a destra.</li>
+        <li>Inquadra il foglio: la cornice si aggancia da sola ai bordi. Scatta.</li>
+        <li>Se serve, correggi il ritaglio trascinando gli angoli, poi conferma.</li>
+        <li>Per un documento di più pagine, aggiungi le pagine successive prima di uscire: finiranno tutte nello stesso PDF, nell'ordine in cui le acquisisci.</li>
+        <li>Alla fine l'app chiede il <strong>nome del documento</strong>. Confermi, e il PDF è nell'Archivio.</li>
+      </ol>
+
+      <div class="tip">
+        <strong>Perché il nome si sceglie alla fine.</strong> Prima di
+        scansionare non sai ancora cosa stai salvando, né quante pagine
+        verranno. Chiedere il nome all'inizio significa quasi sempre
+        rinominare dopo.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Per una scansione pulita</h3>
+          <ul class="plain">
+            <li>Appoggia il foglio su una superficie di colore diverso: il bordo si stacca e viene trovato subito.</li>
+            <li>Evita l'ombra del telefono sulla pagina: sposta la luce, non il foglio.</li>
+            <li>Tieni il telefono parallelo al foglio; la correzione prospettica lavora meglio se parte da poco.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Se lo scanner non si apre</h3>
+          <p>
+            Lo scanner richiede i servizi Google Play. Su un dispositivo che non
+            li ha, l'app te lo dice e ti propone la fotocamera della Galleria: il
+            risultato si ottiene lo stesso, con un passaggio in più.
+          </p>
+        </div>
+      </div>
+
+      <div class="tip warn">
+        <strong>Quando <em>non</em> usarlo.</strong> Il ritaglio automatico e la
+        pulizia sono pensati per fogli stampati moderni. Su un manoscritto, una
+        pagina ingiallita o un libro antico possono tagliare un margine
+        decorato o "sbiancare" un inchiostro tenue. In quei casi usa la
+        fotocamera della Galleria, che non tocca nulla.
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="step" id="fotocamera">
+      <p class="eyebrow">Passo 2</p>
+      <h2>Fotocamera e importazione</h2>
+      <p>PixelPaper apre la <strong>fotocamera di sistema</strong>: usi i controlli del tuo telefono, con la qualità e le modalità che quell’app mette a disposizione. PixelPaper non imposta una compressione aggiuntiva sullo scatto ricevuto.</p>
+      <ol class="howto">
+        <li>Nella <strong>Galleria</strong> tocca il pulsante della fotocamera.</li>
+        <li>Inquadra e conferma lo scatto nell’app fotocamera. L’immagine viene importata nello spazio privato di PixelPaper, nella cartella aperta.</li>
+        <li>La sessione di acquisizione mostra il numero di scatti. Tocca <strong>Scatta</strong> per un’altra pagina, oppure <strong>Chiudi</strong> per tornare alla Galleria.</li>
+      </ol>
+      <div class="screen">
+        <div class="screen-bar"><span class="dot"></span> Fotocamera</div>
+        <p class="capture-count">12 scatti</p>
+        <p>Le modalità disponibili dipendono dalla fotocamera del telefono.</p>
+        <div class="dock"><span>Scatta</span><span>Chiudi</span></div>
+      </div>
+      <div class="tip"><strong>Per i libri storici.</strong> Evita filtri di pulizia aggressivi, usa luce uniforme e controlla il fuoco sul testo. Se disponibile, scegli la modalità manuale nella fotocamera del telefono. Non tutti i dispositivi la offrono quando la fotocamera viene aperta da un’altra app.</div>
+      <div class="tip"><strong>Uno scatto alla volta.</strong> Android può riportarti a PixelPaper dopo ogni foto confermata: non è un errore. La sessione rimane aperta e scegli tu quando terminarla.</div>
+
+      <h3>Importare foto già sul telefono</h3>
+      <p>
+        Nella Galleria <strong>tieni premuto il pulsante per 2 secondi</strong>:
+        il pulsante si riempie dal basso, a metà vibra una volta e alla fine si
+        apre il selettore foto di sistema. Se lo lasci prima, non succede
+        nulla e l'app ti ricorda il gesto. Con la Galleria vuota trovi anche
+        il pulsante <em>Importa dalle foto del telefono</em>.
+      </p>
+
+      <div class="tip">
+        <strong>L'importazione non chiede permessi di archiviazione.</strong>
+        L'app usa il selettore foto di sistema: scegli tu quali immagini
+        passarle, una per una. PixelPaper non vede il resto della tua galleria.
+      </div>
+
+      <p>
+        Le foto importate o scattate vengono <strong>copiate</strong> nello
+        spazio privato dell'app, nella cartella che avevi aperto. Cancellare
+        l'originale dal telefono non tocca la copia in PixelPaper, e viceversa.
+      </p>
+    </section>
+
+    <!-- 4 -->
+    <section class="step" id="galleria">
+      <p class="eyebrow">Passo 3</p>
+      <h2>Galleria e PDF da immagini</h2>
+      <p>
+        La Galleria è una griglia di miniature. Il pulsante in alto cambia il
+        numero di colonne (da 2 a 4): due colonne per riconoscere una pagina
+        scritta, quattro per scorrere in fretta un rullino lungo.
+      </p>
+
+      <ol class="howto">
+        <li><strong>Tieni premuta</strong> una foto per entrare in selezione.</li>
+        <li>Tocca le altre per aggiungerle. In alto compare il conteggio: <em>3 selezionate</em>.</li>
+        <li>Dalla barra in alto: <strong>condividi</strong> le immagini, oppure tocca <strong>Crea PDF</strong> per unirle in un documento. Scegli <em>Originale</em> o <em>Compatto</em>, assegna un nome e conferma: il PDF viene salvato subito nell’Archivio e aperto in anteprima.</li>
+        <li>Il menu <span class="kbd">⋮</span> aggiunge <em>Seleziona tutto</em>, <em>Sposta in</em> (una cartella) ed <em>Elimina</em>.</li>
+      </ol>
+
+      <div class="tip">
+        <strong>L'ordine delle pagine è quello in cui tocchi le foto.</strong>
+        Su ogni foto selezionata compare un numero: è la pagina che avrà
+        nel PDF. Deselezionandone una, i numeri si ricompattano da soli. Se
+        cambi idea dopo, l'<a href="#editor">editor delle pagine</a> riordina
+        trascinando le miniature.
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Originale</h3><p>Conserva le dimensioni delle immagini. I JPEG vengono inseriti nel PDF senza riduzione o ricompressione. Sceglilo quando contano dettagli, inchiostri e margini.</p></div>
+        <div class="card"><h3>Compatto</h3><p>Riduce le immagini fino a 2400 pixel sul lato lungo e usa JPEG all’85%. Adatto a condivisione e consultazione quando preferisci un file più leggero.</p></div>
+      </div>
+      <div class="tip"><strong>Le foto restano indipendenti.</strong> Il PDF è un file autonomo: riordinare o eliminare in seguito le foto della Galleria non cambia le sue pagine. Il testo ricercabile non viene aggiunto automaticamente; l’OCR resta disponibile sulle foto.</div>
+    </section>
+
+    <!-- 5 -->
+    <section class="step" id="schermo-intero">
+      <p class="eyebrow">Passo 4</p>
+      <h2>Foto a schermo intero</h2>
+      <p>
+        Tocca una foto e si apre da sola su tutto lo schermo. Niente barra di
+        navigazione, niente pulsante flottante: sopra la foto non c'è nulla che
+        non serva a guardarla.
+      </p>
+
+      <div class="screen">
+        <div class="screen-bar"><span class="dot"></span> 3 / 12</div>
+        <div class="dock">
+          <span>Informazioni</span><span>Testo</span><span>Modifica</span><span>Condividi</span>
+        </div>
+      </div>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Gesto</th><th>Effetto</th></tr></thead>
+        <tbody>
+          <tr><td>Scorri a destra o sinistra</td><td>Passa alla foto precedente o successiva.</td></tr>
+          <tr><td>Pizzica</td><td>Ingrandisce fino a 6×; da ingrandita, trascinando ti sposti dentro l'immagine.</td></tr>
+          <tr><td>Scorri in alto o in basso</td><td>Chiude e torna alla griglia. La foto segue il dito e rimpicciolisce: se ti fermi a metà, torna al suo posto.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Informazioni</h3>
+          <p>Risoluzione in pixel, dimensione del file, data di acquisizione e provenienza (fotocamera o galleria).</p>
+        </div>
+        <div class="card">
+          <h3>Testo</h3>
+          <p>Estrae le parole dalla foto. Vedi <a href="#testo">Estrarre il testo</a>.</p>
+        </div>
+        <div class="card">
+          <h3>Modifica</h3>
+          <p>Ritaglia, ruota, disegna, scrivi, sfoca, applica filtri. L’editor usa una copia di lavoro fino a 3200 pixel sul lato lungo; annullando, la foto rimane intatta. Il risultato <strong>sostituisce</strong> la foto: non nasce un doppione a ogni ritocco.</p>
+        </div>
+        <div class="card">
+          <h3>Condividi</h3>
+          <p>Manda la foto a un'altra app. Funziona anche su una selezione multipla dalla griglia.</p>
+        </div>
+      </div>
+
+      <div class="tip warn">
+        <strong>La modifica non è annullabile dall'app.</strong> Salvando,
+        la versione precedente della foto viene sostituita. Se ti serve tenere anche la
+        versione di partenza, duplicala prima condividendola con te stesso, o
+        lavora su una copia importata.
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="step" id="testo">
+      <p class="eyebrow">Passo 5</p>
+      <h2>Estrarre il testo da una foto</h2>
+      <p>
+        A schermo intero, <strong>Testo</strong> legge le parole nell'immagine e
+        te le restituisce come testo da copiare o condividere. Il
+        riconoscimento avviene <strong>sul dispositivo</strong>: nessuna
+        immagine viene inviata da nessuna parte, e funziona in aereo.
+      </p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Cosa</th><th>Riconosciuto</th></tr></thead>
+        <tbody>
+          <tr><td>Alfabeto latino</td><td>Sì — italiano, inglese, francese, tedesco, e anche il <strong>latino</strong>. Il modello riconosce una <em>scrittura</em>, non una lingua: non rifiuta le parole che non conosce.</td></tr>
+          <tr><td>Greco antico o moderno</td><td>No.</td></tr>
+          <tr><td>Cirillico, ebraico, arabo</td><td>No.</td></tr>
+          <tr><td>Gotico, Fraktur, incunaboli</td><td>Risultati parziali: legature, s lunga (ſ) e abbreviazioni vengono lette male.</td></tr>
+          <tr><td>Scrittura a mano</td><td>Molto incerta, soprattutto in corsivo.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="tip">
+        <strong>Per un risultato migliore.</strong> Fotografa la pagina dritta e
+        ben illuminata, il più vicino possibile senza tagliare il testo. Se una
+        riga esce sbagliata, prova a rifare lo scatto: quasi sempre il problema
+        è la nitidezza, non la lingua. I macron (ā, ē) di solito si perdono
+        anche quando la parola viene letta giusta.
+      </div>
+
+      <p>
+        È anche il motivo per cui la Galleria conserva gli scatti a piena
+        risoluzione e senza ritaglio: l'estrazione lavora sempre sull'originale
+        più nitido che hai.
+      </p>
+    </section>
+
+    <!-- 7 -->
+    <section class="step" id="archivio">
+      <p class="eyebrow">Passo 6</p>
+      <h2>Archivio: trovare e gestire i PDF</h2>
+      <p>
+        Ogni documento mostra anteprima della prima pagina, titolo, numero di
+        pagine, dimensione e data. In alto trovi ricerca, cambio vista
+        (elenco o griglia), ordinamento e impostazioni.
+      </p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Comando</th><th>A cosa serve</th></tr></thead>
+        <tbody>
+          <tr><td>Ricerca</td><td>Filtra per nome mentre scrivi.</td></tr>
+          <tr><td>Vista</td><td>Elenco (più informazioni) o griglia (anteprime grandi).</td></tr>
+          <tr><td>Ordinamento</td><td>Recenti, meno recenti, nome A-Z e Z-A, dimensione.</td></tr>
+          <tr><td><span class="kbd">⋮</span> sulla scheda</td><td>Modifica, Rinomina, Condividi, Esporta, Stampa, Dettagli, Elimina.</td></tr>
+        </tbody>
+      </table></div>
+
+      <p>
+        Toccando un documento si apre il <strong>visualizzatore</strong>: una
+        pagina alla volta, si scorre dall’alto verso il basso, ogni pagina ha
+        il suo zoom. In basso: <em>Modifica</em>, <em>Condividi</em>,
+        <em>Stampa</em>, <em>Elimina</em>.
+      </p>
+
+      <div class="tip">
+        <strong>Esporta</strong> è il modo di far uscire un documento dall’app
+        per sempre: si apre il selettore di sistema, scegli tu la cartella, e
+        quella copia PDF resta lì anche se disinstalli PixelPaper. La libreria
+        invece vive nello spazio privato dell’app — è il motivo per cui non
+        serve nessun permesso di archiviazione e per cui una scansione non
+        finisce mai in Google Foto.
+      </div>
+
+      <div class="tip">
+        <strong>Stampa</strong> passa dal sistema Android: da lì puoi anche
+        salvare una copia come PDF su Drive, se preferisci quella strada.
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="step" id="editor">
+      <p class="eyebrow">Passo 7</p>
+      <h2>Editor delle pagine</h2>
+      <p>
+        Da un documento, <strong>Modifica</strong> apre l'editor. La pagina su
+        cui stai lavorando occupa tutto lo schermo e si cambia scorrendo in
+        orizzontale; la striscia sopra la barra dei comandi è la mappa del
+        documento.
+      </p>
+
+      <div class="screen">
+        <div class="screen-bar"><span class="dot"></span> Modifica pagine · Pagina 2 di 5</div>
+        <div class="rail">
+          <span class="fchip">1</span>
+          <span class="fchip sel">2</span>
+          <span class="fchip">3</span>
+          <span class="fchip">4</span>
+          <span class="fchip">5</span>
+        </div>
+        <div class="dock">
+          <span>Aggiungi</span><span>Modifica</span><span>Duplica</span><span>Elimina</span>
+        </div>
+      </div>
+
+      <ul class="plain">
+        <li><strong>Riordinare:</strong> tieni premuta una miniatura della striscia e trascinala nella posizione nuova.</li>
+        <li><strong>Saltare a una pagina:</strong> toccala nella striscia.</li>
+        <li><strong>Aggiungi</strong> inserisce una pagina da fotocamera, dalla galleria, oppure un foglio bianco.</li>
+        <li><strong>Duplica</strong> copia la pagina corrente subito dopo di sé.</li>
+        <li><strong>Elimina</strong> toglie la pagina corrente; l'ultima pagina rimasta non si può eliminare.</li>
+      </ul>
+
+      <p>
+        Niente viene scritto sul file finché non tocchi <strong>Salva</strong>.
+        Se esci con modifiche in sospeso, l'app chiede conferma prima di
+        buttarle via.
+      </p>
+
+      <div class="card">
+        <h3>"Modifica": la pagina come immagine</h3>
+        <p>
+          Un PDF non si riscrive come si riscrive un testo. Per intervenire su
+          una pagina, PixelPaper prepara <strong>l’immagine della sola pagina scelta</strong>, fino a 3200 pixel sul lato lungo,
+          la apre nell'editor di immagini — dove puoi ritagliare, ruotare,
+          disegnare, oscurare una firma o un numero di conto — e la rimette al
+          suo posto. Le altre pagine non vengono toccate.
+        </p>
+        <p>
+          Il prezzo è dichiarato: quella pagina <strong>diventa un'immagine</strong>.
+          Il peso può cambiare e l’eventuale testo della pagina non è più selezionabile né ricercabile. Per
+          questo è un'azione esplicita, che non scatta mai da sola.
+        </p>
+      </div>
+
+      <div class="tip"><strong>Durante il salvataggio.</strong> Aspetta la conferma prima di continuare: i controlli restano bloccati finché la scrittura è terminata. In caso di errore nel salvataggio del PDF, il documento precedente viene conservato.</div>
+    </section>
+
+    <!-- 9 -->
+    <section class="step" id="cartelle">
+      <p class="eyebrow">Organizzare</p>
+      <h2>Cartelle</h2>
+      <p>
+        Le cartelle sono un <strong>livello solo</strong>, come delle etichette:
+        Fatture, Università, Ricette. Non ci sono sottocartelle, e non è una
+        dimenticanza: un archivio di scansioni ha bisogno di pochi contenitori
+        chiari, non di un albero in cui perdersi. Archivio e Galleria hanno
+        cartelle proprie e indipendenti.
+      </p>
+
+      <ol class="howto">
+        <li><strong>Crearne una:</strong> tocca <em>Nuova cartella</em> nella barra in alto e dalle un nome.</li>
+        <li><strong>Spostare trascinando:</strong> tieni premuto un documento o una foto e trascinalo su una cartella della barra.</li>
+        <li><strong>Spostare dal menu:</strong> seleziona uno o più elementi, poi <span class="kbd">⋮</span> → <em>Sposta in</em>.</li>
+        <li><strong>Rinominare o eliminare:</strong> tieni premuta la cartella nella barra.</li>
+      </ol>
+
+      <div class="tip">
+        <strong>La barra delle cartelle resta ancorata in alto</strong> mentre
+        scorri: un filtro che sparisce è un filtro che ci si dimentica di aver
+        attivato. Ed è anche il bersaglio del trascinamento, così non devi
+        risalire la lista per spostare qualcosa.
+      </div>
+
+      <div class="tip">
+        <strong>Eliminare una cartella non elimina i file.</strong> I documenti
+        che conteneva tornano semplicemente fuori, sotto <em>Tutti</em>.
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="step" id="cestino">
+      <p class="eyebrow">Organizzare</p>
+      <h2>Cestino</h2>
+      <p>
+        Eliminare non fa domande, perché non è definitivo: l'elemento va nel
+        cestino e per qualche secondo compare <strong>Annulla</strong> in fondo
+        allo schermo. Nel cestino resta <strong>30 giorni</strong>.
+      </p>
+
+      <ul class="plain">
+        <li>Durante un trascinamento, la barra di navigazione diventa il cestino: trascina lì per eliminare.</li>
+        <li>Il cestino si apre da <em>Impostazioni → Cestino</em> e mostra quanti giorni mancano a ogni elemento.</li>
+        <li>Da lì: <strong>Ripristina</strong> rimette l'elemento al suo posto, <strong>Elimina definitivamente</strong> lo cancella dalla memoria.</li>
+        <li><strong>Svuota cestino</strong> chiede conferma, perché quel passo non torna indietro.</li>
+      </ul>
+
+      <div class="tip warn">
+        <strong>Definitivo vuol dire definitivo.</strong> L'eliminazione dal
+        cestino rimuove anche il file dallo spazio dell'app: non esiste un
+        secondo cestino di sistema da cui recuperarlo.
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="step" id="impostazioni">
+      <p class="eyebrow">Manutenzione</p>
+      <h2>Impostazioni e spazio</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Voce</th><th>Cosa mostra o fa</th></tr></thead>
+        <tbody>
+          <tr><td>Come si usa</td><td>La guida in sette passi dentro l'app.</td></tr>
+          <tr><td>Cestino</td><td>Gli elementi eliminati, con i giorni rimasti e quanto pesano.</td></tr>
+          <tr><td>Documenti / Immagini</td><td>Quanti ne hai.</td></tr>
+          <tr><td>Documenti e immagini</td><td>Lo spazio occupato dai tuoi file. Si accende quando ci sono foto già dentro un documento.</td></tr>
+          <tr><td>Cartella di esportazione</td><td>Dove finisce “Esporta”. Vuota: chiede ogni volta.</td></tr>
+          <tr><td>Svuota la cache</td><td>Elimina le anteprime, che si rigenerano da sole.</td></tr>
+          <tr><td>Licenze open source</td><td>Tutte le tecnologie usate e le rispettive licenze.</td></tr>
+          <tr><td>Versione</td><td>La versione installata.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="tip"><strong>Originali e PDF occupano spazio separato.</strong> Prima di rimuovere gli scatti, controlla il PDF e conserva una copia esterna dei materiali importanti. Il suggerimento di pulizia delle foto duplicate resta disponibile per gli album delle versioni precedenti.</div>
+
+      <div class="tip">
+        <strong>Il cestino non si svuota da solo prima dei 30 giorni.</strong>
+        Ora però mostra quanto pesa, così se lo spazio serve davvero lo svuoti
+        tu, quando vuoi tu. Accorciare quella finestra farebbe risparmiare gli
+        stessi megabyte e costerebbe l’unica rete contro un’eliminazione
+        sbagliata.
+      </div>
+
+      <div class="tip">
+        <strong>La riga della cache si accende da sola.</strong> Sotto una certa
+        soglia resta grigia e silenziosa; quando le anteprime superano i 20 MB
+        diventa colorata e ti dice che c'è spazio da liberare. Svuotarla non
+        tocca nessun documento: le anteprime si ricreano alla prossima
+        apertura, solo un attimo più lentamente.
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="step" id="privacy">
+      <p class="eyebrow">Privacy</p>
+      <h2>Permessi, rete e dove finiscono i file</h2>
+      <p>
+        Il motto non è uno slogan, è la descrizione di come è fatta l'app:
+        non c'è registrazione, non c'è account, non c'è un server a cui
+        mandare qualcosa.
+      </p>
+
+      <ul class="plain">
+        <li><strong>PixelPaper non richiede accesso diretto alla fotocamera o all’archivio.</strong> Gli scatti vengono delegati all’app fotocamera del telefono; quella app gestisce i propri permessi.</li>
+        <li>Lo scanner ML Kit usa la fotocamera dei servizi Google Play: non chiede permessi all'app.</li>
+        <li>L'importazione passa dal selettore foto di sistema: nessun accesso all'intera galleria.</li>
+        <li>Il riconoscimento del testo gira sul dispositivo, senza rete.</li>
+        <li>Documenti e foto stanno nello <strong>spazio privato dell'app</strong>: nessun'altra app li vede.</li>
+      </ul>
+
+      <div class="tip warn">
+        <strong>Disinstallando l'app, i file spariscono con lei.</strong> È il
+        rovescio della medaglia dello spazio privato. Se un documento ti serve
+        a lungo termine, condividilo o stampalo in PDF da qualche altra parte:
+        una copia fuori dall'app è l'unico vero backup.
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="step" id="domande">
+      <p class="eyebrow">Aiuto</p>
+      <h2>Domande frequenti</h2>
+
+      <div class="card">
+        <h3>Lo scanner dice che non è disponibile</h3>
+        <p>
+          Manca il supporto dei servizi Google Play su quel dispositivo. Usa la
+          fotocamera dalla Galleria: scatti le pagine, le selezioni
+          nell’ordine giusto e <strong>Crea PDF</strong> le raccoglie in un documento.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Il testo estratto è pieno di errori</h3>
+        <p>
+          Nell'ordine: la foto è mossa o poco illuminata; la scrittura non è in
+          alfabeto latino (greco e cirillico non sono supportati); è una stampa
+          antica o una scrittura a mano. Rifare lo scatto risolve il primo caso,
+          che è anche il più frequente.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Quando viene creato il PDF?</h3>
+        <p>
+          Subito dopo <strong>Crea PDF</strong>: scegli qualità e nome, poi il file è nell’Archivio. Condivisione, stampa ed esportazione usano quel PDF. Gli album creati dalle versioni precedenti restano disponibili.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Ho eliminato per sbaglio</h3>
+        <p>
+          Se lo snackbar <em>Annulla</em> è ancora a schermo, toccalo. Altrimenti
+          vai in <em>Impostazioni → Cestino</em>: hai 30 giorni per ripristinare.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>L'app occupa troppo spazio</h3>
+        <p>
+          Guarda <em>Impostazioni</em>: <em>Documenti e immagini</em> è ciò che
+          hai creato tu, <em>Svuota la cache</em> è tutto il resto e si può
+          cancellare senza pensarci. Se lo spazio serve davvero, svuota anche
+          il cestino.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Posso usarla in un'altra lingua?</h3>
+        <p>
+          No: l'app è solo in italiano, per scelta. Il riconoscimento del testo
+          però legge qualsiasi lingua scritta in alfabeto latino.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<section class="signup" id="aggiornamenti" hidden>
+  <div class="signup-inner">
+    <div class="signup-copy">
+      <h2>Quando esce qualcosa di nuovo</h2>
+      <p>
+        Una mail ogni tanto, solo quando c'è una versione nuova o una funzione
+        che cambia il modo di lavorare. Niente altro: nessuna pubblicità,
+        nessun indirizzo ceduto a terzi, e la disiscrizione è in fondo a ogni
+        messaggio.
+      </p>
+    </div>
+
+    <form class="signup-form" id="signup-form" method="post" target="_blank" novalidate>
+      <label class="field">
+        <span>Indirizzo email</span>
+        <input type="email" name="EMAIL" id="signup-email" required autocomplete="email"
+               placeholder="nome@esempio.it" spellcheck="false">
+      </label>
+
+      <label class="consent">
+        <input type="checkbox" id="signup-consent" required>
+        <span>
+          Acconsento a ricevere gli aggiornamenti su PixelPaper. Il mio
+          indirizzo sarà usato solo per questo e posso ritirare il consenso
+          quando voglio.
+        </span>
+      </label>
+
+      <button type="submit" class="btn" id="signup-submit">Iscrivimi</button>
+      <p class="signup-note" id="signup-note" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>PixelPaper</strong> — I tuoi dati restano con te.
+      <div class="credit">Di Khova Krishna Pilato, con un'idea di Stefano Pilato.</div>
+    </div>
+    <div class="links">
+      <a href="https://github.com/krishnapilato/pixelpaper">GitHub</a>
+      <a href="https://www.linkedin.com/in/khovakrishnapilato/">LinkedIn</a>
+      <a href="mailto:krishnak.pilato@gmail.com">Scrivimi</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ------------------------------------------------------------------
+     Le tre cose da configurare, tutte qui.
+
+     Ognuna si riempie una volta sola e la pagina si adatta: un link vuoto
+     sparisce invece di portare da nessuna parte, e il modulo di iscrizione
+     resta nascosto finché non c'è un endpoint che possa davvero riceverlo.
+     Una pagina che raccoglie indirizzi senza spedirli è peggio di una
+     pagina che non li chiede.
+
+     NEWSLETTER_ACTION: l'URL "action" del modulo che ti dà il provider
+     (Brevo: Contatti → Moduli → codice di incorporamento). Serve un
+     provider vero, non un inoltro via mail: doppio opt-in e link di
+     disiscrizione sono obblighi, non optional.
+     ------------------------------------------------------------------ */
+  const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.khovakrishnapilato.pixelpaper';
+  const TESTING_URL = 'https://play.google.com/apps/testing/com.khovakrishnapilato.pixelpaper';
+  const NEWSLETTER_ACTION = '';
+
+  (() => {
+    const play = document.getElementById('link-play');
+    const testing = document.getElementById('link-testing');
+    if (PLAY_URL) { play.href = PLAY_URL; } else { play.hidden = true; }
+    if (TESTING_URL) {
+      testing.href = TESTING_URL;
+    } else {
+      testing.hidden = true;
+      document.getElementById('get-note').hidden = true;
+    }
+
+    const section = document.getElementById('aggiornamenti');
+    const form = document.getElementById('signup-form');
+    if (!NEWSLETTER_ACTION) return;
+
+    section.hidden = false;
+    form.action = NEWSLETTER_ACTION;
+    document.querySelector('.toc ol')?.insertAdjacentHTML(
+      'beforeend', '<li><a href="#aggiornamenti">Aggiornamenti via mail</a></li>');
+
+    const note = document.getElementById('signup-note');
+    const consent = document.getElementById('signup-consent');
+    form.addEventListener('submit', (event) => {
+      if (!consent.checked) {
+        event.preventDefault();
+        note.textContent = 'Serve la spunta del consenso per procedere.';
+        note.className = 'signup-note warn';
+        return;
+      }
+      // Il provider apre la propria pagina di conferma in una scheda nuova,
+      // quindi questa resta dov'era: l'utente stava leggendo una guida.
+      note.textContent = 'Controlla la posta: c’è una mail da confermare.';
+      note.className = 'signup-note ok';
+    });
+  })();
+
+  // Indice richiudibile sui telefoni.
+  const toggle = document.getElementById('toc-toggle');
+  const toc = document.getElementById('toc');
+  const isNarrow = () => window.matchMedia('(max-width: 900px)').matches;
+
+  const sync = () => { if (isNarrow()) toc.hidden = toggle.getAttribute('aria-expanded') !== 'true'; else toc.hidden = false; };
+  toggle.addEventListener('click', () => {
+    toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
+    sync();
+  });
+  window.addEventListener('resize', sync);
+  toc.addEventListener('click', (e) => { if (e.target.tagName === 'A' && isNarrow()) { toggle.setAttribute('aria-expanded', 'false'); sync(); } });
+  // Esc chiude il pannello: aperto copre lo schermo, e deve bastare un tasto.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isNarrow() && toggle.getAttribute('aria-expanded') === 'true') {
+      toggle.setAttribute('aria-expanded', 'false');
+      sync();
+    }
+  });
+  sync();
+
+  // Slideshow delle schermate. Nessun avanzamento automatico: si muove solo
+  // quando lo chiedi tu — col dito, coi pulsanti, con le frecce o coi punti.
+  const track = document.getElementById('shots-track');
+  const shots = [...track.children];
+  const dots = document.getElementById('shots-dots');
+  const prev = document.getElementById('shot-prev');
+  const next = document.getElementById('shot-next');
+
+  shots.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+
+    dot.setAttribute('aria-label', `Schermata ${i + 1} di ${shots.length}`);
+    dot.addEventListener('click', () => go(i));
+    dots.append(dot);
+  });
+
+  const step = () => shots[0].getBoundingClientRect().width + 16;
+  const current = () => Math.round(track.scrollLeft / step());
+  const go = (i) => track.scrollTo({ left: Math.max(0, i) * step() });
+
+  prev.addEventListener('click', () => go(current() - 1));
+  next.addEventListener('click', () => go(current() + 1));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
+  });
+
+  const syncShots = () => {
+    const i = Math.min(current(), shots.length - 1);
+    [...dots.children].forEach((d, n) => d.setAttribute('aria-pressed', n === i));
+    prev.disabled = track.scrollLeft < 4;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+  };
+  track.addEventListener('scroll', () => requestAnimationFrame(syncShots), { passive: true });
+  window.addEventListener('resize', syncShots);
+  syncShots();
+
+  // Evidenzia nell'indice la sezione che si sta leggendo.
+  const links = new Map([...toc.querySelectorAll('a')].map((a) => [a.getAttribute('href').slice(1), a]));
+  const seen = new Set();
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.isIntersecting ? seen.add(entry.target.id) : seen.delete(entry.target.id));
+    const first = [...links.keys()].find((id) => seen.has(id));
+    links.forEach((a, id) => {
+      a.classList.toggle('active', id === first);
+      if (id === first) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-80px 0px -70% 0px' });
+  document.querySelectorAll('section.step').forEach((s) => spy.observe(s));
+
+</script>
+
+</body>
+</html>
