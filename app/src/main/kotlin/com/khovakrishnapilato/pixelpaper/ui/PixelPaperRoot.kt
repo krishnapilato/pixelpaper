@@ -77,6 +77,8 @@ fun PixelPaperRoot(container: AppContainer, modifier: Modifier = Modifier) {
     val preference by container.settings.values.collectAsStateWithLifecycle(initialValue = null)
     val ready = preference ?: return
     ReportDrawnWhen { true }
+    // The tour needs nothing from the library.
+    LaunchedEffect(ready.tutorialSeen) { if (!ready.tutorialSeen) container.ready.value = true }
 
     val start = if (ready.tutorialSeen) arrayOf<NavKey>(Place.Table) else arrayOf<NavKey>(Place.Table, Place.Tutorial)
     val backStack = rememberNavBackStack(*start)

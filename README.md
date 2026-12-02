@@ -56,8 +56,7 @@ flowchart LR
 ## Measured
 
 The demo has a stress test (Settings, Demo): 20 photographs of 50 megapixels come in, get their previews, four are
-cropped, lightened and cleaned, and all twenty become a PDF, through the same code as the app. Run five times on an
-**emulator** (Android 17, 4 GB of RAM, the GPU of a desktop), not yet on a phone:
+cropped, lightened and cleaned, and all twenty become a PDF, through the same code as the app. Run on an **emulator** (Android 17, 4 GB of RAM, the GPU of a desktop), not yet on a phone:
 
 | | |
 | --- | --- |
@@ -65,7 +64,7 @@ cropped, lightened and cleaned, and all twenty become a PDF, through the same co
 | PDF | 20 pages, 423 MB |
 | Whole test | 21 s |
 | PDF pages copied as they are | 66–96 ms each (16 pages: 1–1.5 s) |
-| PDF pages redrawn at full size, because they were edited | 2.1 s each (4 pages: 8 s) |
+| PDF pages redrawn at full size, because they were edited | 2.1 s each (4 pages: 8 s; one run since the change, 9 s before) |
 | Peak memory of the app | 350 MB of 3.9 GB (before: 419–621 MB) |
 | Peak Java heap | 7–8 MB of 192 MB |
 | Scrolling the table | 6 % late frames, 17 ms at the median (Android's own Settings: 3 %, 17 ms) |

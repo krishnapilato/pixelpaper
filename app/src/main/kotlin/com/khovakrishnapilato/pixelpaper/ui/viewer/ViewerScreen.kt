@@ -84,7 +84,13 @@ private fun ViewerPager(
             modifier = Modifier.fillMaxSize(),
         ) { page ->
             ids.getOrNull(page)?.let { id ->
-                ShotPage(model, id, shared = model.fromTable && id == shownId, onTap = { chrome = !chrome })
+                ShotPage(
+                    model,
+                    id,
+                    shared = model.fromTable && id == shownId,
+                    onTap = { chrome = !chrome },
+                    onDismiss = onBack,
+                )
             }
         }
         ViewerTop(
@@ -105,7 +111,7 @@ private fun ViewerPager(
 }
 
 @Composable
-private fun ShotPage(model: ViewerViewModel, id: Long, shared: Boolean, onTap: () -> Unit) {
+private fun ShotPage(model: ViewerViewModel, id: Long, shared: Boolean, onTap: () -> Unit, onDismiss: () -> Unit) {
     val shot by remember(model, id) { model.shot(id) }.collectAsStateWithLifecycle(initialValue = null)
     val current = shot ?: return
     ZoomableImage(
@@ -116,6 +122,7 @@ private fun ShotPage(model: ViewerViewModel, id: Long, shared: Boolean, onTap: (
             current.item?.let { it.title.ifEmpty { formatDate(it.createdAt) } }.orEmpty(),
         ),
         onTap = onTap,
+        onDismiss = onDismiss,
         modifier = if (shared) Modifier.sharedItem(id) else Modifier,
     )
 }

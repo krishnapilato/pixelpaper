@@ -31,6 +31,9 @@ object Limits {
     /** Long side of the photograph an edit is made on; the edit itself has no size. */
     const val EDITOR_PIXELS = 2048
 
+    /** Long side of a PDF page opened as a picture: an A4 sheet at 300 dpi. */
+    const val PDF_PAGE_PIXELS = 3508
+
     /** Long side of a decoded photograph at rest, and when zoomed in. */
     const val VIEWER_PIXELS = 2048
     const val ZOOM_PIXELS = 4096

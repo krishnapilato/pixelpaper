@@ -64,6 +64,9 @@ class AppContainer(app: Application) {
         PreferenceDataStoreFactory.create { app.preferencesDataStoreFile("settings") },
     )
     val messages = Messages()
+
+    /** False until the first screen has what it shows: until then the splash stays. */
+    val ready = MutableStateFlow(false)
     val work = Work(scope, messages)
     val importer = Importer(app.contentResolver, library, files, io)
     val exporter = Exporter(library, files, renderer, io)

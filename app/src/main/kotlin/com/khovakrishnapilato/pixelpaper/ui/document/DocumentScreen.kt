@@ -55,6 +55,7 @@ import com.khovakrishnapilato.pixelpaper.data.db.PageEntity
 import com.khovakrishnapilato.pixelpaper.media.PdfPage
 import com.khovakrishnapilato.pixelpaper.ui.Place
 import com.khovakrishnapilato.pixelpaper.ui.components.ActionIcon
+import com.khovakrishnapilato.pixelpaper.ui.components.ConfirmDialog
 import com.khovakrishnapilato.pixelpaper.ui.components.Cover
 import com.khovakrishnapilato.pixelpaper.ui.components.DetailsSheet
 import com.khovakrishnapilato.pixelpaper.ui.components.LocalOpenedItem
@@ -115,7 +116,7 @@ private fun OpenDocument(
                     onMoved = model::reorder,
                 )
             }
-            DocumentActions(model, item, Modifier.align(Alignment.BottomCenter))
+            DocumentActions(model, item, onGo, Modifier.align(Alignment.BottomCenter))
         }
     }
     if (renaming) {
@@ -145,9 +146,16 @@ private fun DocumentTitle(item: ItemEntity, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DocumentActions(model: DocumentViewModel, item: ItemEntity, modifier: Modifier = Modifier) {
+private fun DocumentActions(
+    model: DocumentViewModel,
+    item: ItemEntity,
+    onGo: (Place) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var details by remember { mutableStateOf(false) }
+    var opening by remember { mutableStateOf(false) }
     HorizontalFloatingToolbar(expanded = true, modifier = modifier.navigationBarsPadding().padding(16.dp)) {
+        if (item.kind == ItemKind.PDF) ActionIcon(R.drawable.ic_edit, R.string.document_edit_pages, { opening = true })
         ActionIcon(R.drawable.ic_share, R.string.action_share, { model.share(item) })
         ActionIcon(R.drawable.ic_save, R.string.action_save, { model.save(item) })
         ActionIcon(R.drawable.ic_print, R.string.action_print, { model.print(item) })
@@ -155,6 +163,15 @@ private fun DocumentActions(model: DocumentViewModel, item: ItemEntity, modifier
         ActionIcon(R.drawable.ic_delete, R.string.action_trash, model::trash)
     }
     if (details) DetailsSheet(item, onRename = model::rename, onDismiss = { details = false })
+    if (opening) {
+        ConfirmDialog(
+            title = stringResource(R.string.document_edit_pages),
+            text = stringResource(R.string.document_edit_pages_body),
+            confirm = stringResource(R.string.document_edit_pages_go),
+            onConfirm = { model.openPages(item) { onGo(Place.Document(it)) } },
+            onDismiss = { opening = false },
+        )
+    }
 }
 
 /** Sealed PDFs: only the pages near the screen are drawn. */

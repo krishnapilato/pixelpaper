@@ -1,5 +1,6 @@
 package com.khovakrishnapilato.pixelpaper.ui.document
 
+import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khovakrishnapilato.pixelpaper.AppContainer
@@ -7,16 +8,21 @@ import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.Limits
 import com.khovakrishnapilato.pixelpaper.data.db.ItemEntity
 import com.khovakrishnapilato.pixelpaper.data.db.PageEntity
+import com.khovakrishnapilato.pixelpaper.data.files.FileFormat
+import com.khovakrishnapilato.pixelpaper.media.PdfPages
 import com.khovakrishnapilato.pixelpaper.state.Delivery
 import com.khovakrishnapilato.pixelpaper.state.Message
 import com.khovakrishnapilato.pixelpaper.state.UiText
 import com.khovakrishnapilato.pixelpaper.ui.formatDate
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Null while the first answer is on its way; [Gone] when the document is not there any more. */
 sealed interface DocumentState {
@@ -50,6 +56,35 @@ class DocumentViewModel(private val container: AppContainer, private val id: Lon
         }
     }
 
+    /**
+     * The pages of a PDF as pictures in a new document, which can be edited, reordered and redacted. The PDF stays as
+     * it is; text in the pages can no longer be selected.
+     */
+    fun openPages(item: ItemEntity, onOpened: (Long) -> Unit) {
+        val path = item.path ?: return
+        container.work.start(
+            label = R.string.document_opening_pages,
+            onDone = onOpened,
+        ) { report ->
+            withContext(Dispatchers.IO) {
+                container.files.requireSpace(item.sizeBytes * SPACE_FACTOR)
+                val pages = List(item.pageCount) { index ->
+                    report(index + 1, item.pageCount)
+                    ensureActive()
+                    val bitmap = PdfPages.render(File(path), index, Limits.PDF_PAGE_PIXELS)
+                    try {
+                        container.files.newIncoming(FileFormat.JPEG.extension).also { file ->
+                            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, PAGE_QUALITY, it) }
+                        }
+                    } finally {
+                        bitmap.recycle()
+                    }
+                }
+                library.albumOf(pages, item.title.ifEmpty { formatDate(item.createdAt) })
+            }
+        }
+    }
+
     fun share(item: ItemEntity) = write(item) { Delivery.Share(listOf(it)) }
 
     fun save(item: ItemEntity) = write(item) { Delivery.Save(it) }
@@ -68,5 +103,7 @@ class DocumentViewModel(private val container: AppContainer, private val id: Lon
 
     private companion object {
         const val STOP_MILLIS = 5_000L
+        const val PAGE_QUALITY = 95
+        const val SPACE_FACTOR = 4
     }
 }

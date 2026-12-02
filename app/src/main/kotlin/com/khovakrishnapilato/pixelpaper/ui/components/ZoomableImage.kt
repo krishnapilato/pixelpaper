@@ -32,6 +32,8 @@ import coil3.request.ImageRequest
 import com.khovakrishnapilato.pixelpaper.data.Limits
 import com.khovakrishnapilato.pixelpaper.data.edit.Recipe
 import com.khovakrishnapilato.pixelpaper.media.Photo
+import kotlin.math.abs
+import kotlin.math.min
 import kotlinx.coroutines.launch
 
 /**
@@ -45,7 +47,9 @@ fun ZoomableImage(
     contentDescription: String,
     modifier: Modifier = Modifier,
     onTap: () -> Unit = {},
+    onDismiss: () -> Unit = {},
 ) {
+    val away = remember(path) { Animatable(0f) }
     val zoom = remember(path) { ZoomState() }
     val scope = rememberCoroutineScope()
     val close by remember(zoom) { derivedStateOf { zoom.scale > CLOSE } }
@@ -64,11 +68,22 @@ fun ZoomableImage(
             }
             .pointerInput(zoom) {
                 awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var leaving = false
                     do {
                         val event = awaitPointerEvent()
-                        // One finger on a photograph at rest belongs to the pager.
-                        if (event.changes.size > 1 || zoom.scale > 1f) {
+                        val change = event.changes.first()
+                        val moved = change.position - down.position
+                        // One finger on a photograph at rest: sideways belongs to the pager, up and down closes it.
+                        if (!leaving && event.changes.size == 1 && zoom.scale == 1f &&
+                            abs(moved.y) > viewConfiguration.touchSlop && abs(moved.y) > abs(moved.x) * 2
+                        ) {
+                            leaving = true
+                        }
+                        if (leaving) {
+                            scope.launch { away.snapTo(moved.y) }
+                            change.consume()
+                        } else if (event.changes.size > 1 || zoom.scale > 1f) {
                             val centroid = event.calculateCentroid(useCurrent = false)
                             val change = event.calculateZoom()
                             val pan = event.calculatePan()
@@ -78,7 +93,20 @@ fun ZoomableImage(
                             }
                         }
                     } while (event.changes.any { it.pressed })
+                    if (leaving) {
+                        if (abs(away.value) > size.height * LEAVE) {
+                            onDismiss()
+                        } else {
+                            scope.launch { away.animateTo(0f) }
+                        }
+                    }
                 }
+            }
+            .graphicsLayer {
+                translationY = away.value
+                val shrink = 1f - min(abs(away.value) / size.height.coerceAtLeast(1f), 1f) * SHRINK
+                scaleX = shrink
+                scaleY = shrink
             },
     ) {
         val photo = Photo(path, recipe, if (close) Limits.ZOOM_PIXELS else Limits.VIEWER_PIXELS)
@@ -154,3 +182,7 @@ class ZoomState {
 }
 
 private const val CLOSE = 1.6f
+
+/** Past this share of the height the photograph is let go. */
+private const val LEAVE = 0.14f
+private const val SHRINK = 0.3f

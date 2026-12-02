@@ -120,6 +120,27 @@ class Library(
         )
     }
 
+    /** A new document from page files that are complete and inside the app's own cache; they become originals. */
+    suspend fun albumOf(pages: List<File>, title: String): Long {
+        val adopted = pages.map { files.adopt(it) }
+        return database.withWriteTransaction {
+            val now = clock.millis()
+            val id = dao.insert(
+                ItemEntity(
+                    kind = ItemKind.ALBUM,
+                    path = null,
+                    title = cleanTitle(title),
+                    createdAt = now,
+                    updatedAt = now,
+                    pageCount = adopted.size,
+                    sizeBytes = adopted.sumOf { it.length() },
+                ),
+            )
+            dao.insertPages(adopted.mapIndexed { index, file -> PageEntity(0, id, file.path, index, file.length()) })
+            id
+        }
+    }
+
     /**
      * Makes a document of [ids], in that order. Photographs stay on the table; documents among them give their
      * pages. PDFs are sealed and are left out. Returns null when there is nothing to gather.

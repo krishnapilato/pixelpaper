@@ -1,6 +1,9 @@
 package com.khovakrishnapilato.pixelpaper.ui.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,10 +32,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khovakrishnapilato.pixelpaper.BuildConfig
 import com.khovakrishnapilato.pixelpaper.R
@@ -180,6 +185,7 @@ private fun AboutGroup(onGo: (Place) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, top = 16.dp),
         )
+        Socials()
     }
     if (privacy) {
         AlertDialog(
@@ -280,6 +286,35 @@ fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Only marks: each opens in the browser or in the mail app the phone uses. */
+@Composable
+private fun Socials() {
+    val context = LocalContext.current
+    androidx.compose.foundation.layout.Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+    ) {
+        SOCIALS.forEach { (icon, label, address) ->
+            ActionIcon(icon, label, {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
+                } catch (_: ActivityNotFoundException) {
+                    // Nothing on the phone opens it; there is nothing else to do.
+                }
+            })
+        }
+    }
+}
+
+private data class Social(@param:DrawableRes val icon: Int, @param:StringRes val label: Int, val address: String)
+
+private val SOCIALS = listOf(
+    Social(R.drawable.ic_instagram, R.string.social_instagram, "https://www.instagram.com/khovakrishna.pilato/"),
+    Social(R.drawable.ic_linkedin, R.string.social_linkedin, "https://www.linkedin.com/in/khovakrishnapilato/"),
+    Social(R.drawable.ic_github, R.string.social_github, "https://github.com/krishnapilato"),
+    Social(R.drawable.ic_mail, R.string.social_email, "mailto:krishnak.pilato@gmail.com"),
+)
 
 private const val ABOUT_ROWS = 4
 private const val ANDROIDX = "The Android Open Source Project"

@@ -15,6 +15,9 @@ the stroke, brush and rendering parts of ink are used; its authoring part brings
 one text per row and marks are a file named after their content, so a grid reads neither drawings nor pixels it does not
 show. Screen, previews and exports run the same GPU program, a strip at a time, bounded by the memory that is free.
 
+**A PDF opens as pages, on request.** Its pages become pictures in a new document that can be edited and reordered; the
+PDF itself stays as it came. Kept sealed by default, because its text can be selected and pictures lose that.
+
 **Redaction removes pixels from copies, not from the original.** The black box is drawn into the new file, which carries no
 metadata. The original stays on the phone, because originals are never written over; the editor says so.
 

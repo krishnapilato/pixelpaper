@@ -78,6 +78,10 @@ class TableViewModel(private val container: AppContainer, private val saved: Sav
         }
     }
 
+    fun ready() {
+        container.ready.value = true
+    }
+
     fun setFilter(value: TableFilter) {
         saved[FILTER] = value
     }

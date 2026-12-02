@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -50,6 +51,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,8 +59,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -88,14 +94,17 @@ import com.khovakrishnapilato.pixelpaper.ui.components.ItemGrid
 @Composable
 fun TableScreen(model: TableViewModel, onGo: (Place) -> Unit, modifier: Modifier = Modifier) {
     val items = model.items.collectAsLazyPagingItems()
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+    // Scrolling down hides the header and the camera; scrolling up, even a little, brings them back.
+    val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+    val reading = remember { ReadingDirection() }
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val selecting by remember { derivedStateOf { model.selection.isActive } }
 
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = selecting) {
         model.selection.clear()
     }
     Scaffold(
-        modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
+        modifier = modifier.nestedScroll(scroll.nestedScrollConnection).nestedScroll(reading),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
@@ -104,12 +113,34 @@ fun TableScreen(model: TableViewModel, onGo: (Place) -> Unit, modifier: Modifier
                 scrollBehavior = scroll,
             )
         },
-        floatingActionButton = { CameraButton(visible = !selecting, onClick = { onGo(Place.Camera) }) },
+        floatingActionButton = {
+            CameraButton(visible = !selecting && !typing && !reading.down, onClick = { onGo(Place.Camera) })
+        },
     ) { padding ->
         Box(Modifier.fillMaxSize()) {
             TableContent(model, items, padding, onGo)
             SelectionBar(model, selecting, onGo, Modifier.align(Alignment.BottomCenter).padding(padding))
         }
+    }
+}
+
+/** Which way the table was last scrolled, past a few pixels: down hides the camera. */
+@Stable
+private class ReadingDirection : NestedScrollConnection {
+    var down by mutableStateOf(false)
+        private set
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (available.y < -SETTLE) {
+            down = true
+        } else if (available.y > SETTLE) {
+            down = false
+        }
+        return Offset.Zero
+    }
+
+    private companion object {
+        const val SETTLE = 4f
     }
 }
 
@@ -126,8 +157,9 @@ private fun Brand() {
 private fun CameraButton(visible: Boolean, onClick: () -> Unit) {
     AnimatedVisibility(
         visible = visible,
-        enter = scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(),
-        exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(),
+        // Below the edge of the screen, and back.
+        enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it * 2 } + fadeIn(),
+        exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it * 2 } + fadeOut(),
     ) {
         Halo(MaterialTheme.colorScheme.primary) {
             MediumFloatingActionButton(
@@ -158,6 +190,9 @@ private fun TableContent(
     val query by model.query.collectAsStateWithLifecycle()
     val direction = LocalLayoutDirection.current
     val importPhotos = rememberPhotoPicker(model)
+    // The splash waits for this: the count, and the first rows of the table.
+    val loaded = count == 0 || (count != null && items.loadState.refresh is LoadState.NotLoading)
+    LaunchedEffect(loaded) { if (loaded) model.ready() }
 
     if (count == 0) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {

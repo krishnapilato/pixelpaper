@@ -236,4 +236,13 @@
     <string name="stress_stopped">Stopped</string>
     <string name="stress_again">Run again</string>
     <string name="stress_clean">Delete the test files</string>
+
+    <string name="document_edit_pages">Edit the pages</string>
+    <string name="document_edit_pages_body">The pages become pictures in a new document, which you can edit, reorder and redact. The PDF stays as it is. Text in the pages can no longer be selected.</string>
+    <string name="document_edit_pages_go">Open as pages</string>
+    <string name="document_opening_pages">Opening the pages</string>
+    <string name="social_instagram">Instagram</string>
+    <string name="social_linkedin">LinkedIn</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_email">Email</string>
 </resources>
