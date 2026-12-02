@@ -64,7 +64,7 @@ cropped, lightened and cleaned, and all twenty become a PDF, through the same co
 | Photographs | 20 × 50 MP, 454 MB |
 | PDF | 20 pages, 423 MB |
 | Whole test | 48–49 s |
-| Writing the PDF | 37–38 s, almost all of it the four edited pages, redrawn at full size |
+| Writing the PDF | 37–38 s: four edited pages redrawn at full size, sixteen copied as they are (not yet timed apart) |
 | Peak memory of the app | 419–621 MB of 3.9 GB |
 | Peak Java heap | 7–8 MB of 192 MB |
 | Scrolling the table | 6 % late frames, 17 ms at the median (Android's own Settings: 3 %, 17 ms) |
