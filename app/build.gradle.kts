@@ -113,6 +113,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // The tests open SQLite through its own native library.
+        unitTests.all { it.jvmArgs("--enable-native-access=ALL-UNNAMED") }
     }
 }
 

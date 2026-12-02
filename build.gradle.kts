@@ -35,7 +35,7 @@ spotless {
 subprojects {
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions {
-            languageVersion = KotlinVersion.KOTLIN_2_4
+            languageVersion = KotlinVersion.KOTLIN_2_5
             allWarningsAsErrors = !providers.gradleProperty("lenient").isPresent
             extraWarnings = true
             progressiveMode = true
