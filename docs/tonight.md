@@ -83,4 +83,4 @@ Check each against the official documentation and on real phones: some depend on
 - [ ] Internal testing first: on a phone with 3.2.0 from Play and some documents, update from Play and check that
       photographs, documents and folders all came along. Then promote to closed testing.
 - [ ] Store listing from [`docs/store`](store/README.md); retake the screenshots on a phone at full resolution and run
-      `store-shots` on them before the public launch.
+      `node docs/store/store-shots.mjs <folder>` on them before the public launch.

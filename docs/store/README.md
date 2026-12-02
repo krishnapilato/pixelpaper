@@ -1,6 +1,10 @@
 # Google Play listing
 
-Everything the Play Console asks for, ready to paste. Images are in this folder; `store-art` and `store-shots` rebuild them.
+Everything the Play Console asks for, ready to paste. The images in this folder are rebuilt by two scripts, which use
+the browser of the site's tests (`cd site && npm ci && npx playwright install chromium` once):
+
+    node docs/store/store-art.mjs                  # icon and feature graphic
+    node docs/store/store-shots.mjs [folder]       # screenshots; default docs/screenshots
 
 | Asset | File | Play's rule |
 | --- | --- | --- |
@@ -9,7 +13,8 @@ Everything the Play Console asks for, ready to paste. Images are in this folder;
 | Phone screenshots | `screenshots/01…07` | 1080 × 2160, long side at most twice the short one |
 
 The screenshots come from 480 px captures and look soft when enlarged: before the public launch, take them again on a
-phone (full resolution) and run the same script on that folder.
+phone (full resolution) and run `store-shots.mjs` on that folder (file names: table, gather, crop, paper, draw,
+document, storage).
 
 ## Store listing, English (default)
 
