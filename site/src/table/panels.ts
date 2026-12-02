@@ -1,6 +1,18 @@
 /** What is written beside the table. */
 import { find, part } from './dom.ts';
-import { nameOf, names, plain, recipe, state, toned, type Recipe } from './state.ts';
+import { nameOf, names, plain, readyMade, recipe, state, toned, type Recipe } from './state.ts';
+
+/**
+ * Before anything is chosen, the list and the page show what the button would gather. Otherwise they would fill in
+ * while the visitor scrolls, and the page would grow under the finger.
+ */
+export function drawAhead(): void {
+	const { chosen } = state;
+	readyMade();
+	drawOrder();
+	drawPage();
+	state.chosen = chosen;
+}
 
 export const light = find('#light', HTMLInputElement);
 export const contrast = find('#contrast', HTMLInputElement);

@@ -1,8 +1,8 @@
 /** The document, for real. */
-import { find, part, say } from './dom.ts';
+import { calm, find, part, say } from './dom.ts';
 import { folio } from './layout.ts';
 import { writePdf, writeZip } from './pdf.ts';
-import { play } from './sound.ts';
+import { seal } from './scenes.ts';
 import { nameOf, recipe, state, toned, urls } from './state.ts';
 
 type Bytes = Uint8Array<ArrayBuffer>;
@@ -83,17 +83,13 @@ function result(pdf: Bytes, shots: readonly Shot[], took: number): string {
 	);
 }
 
-function sum({ folio: at, sha }: Shot): HTMLElement {
-	const item = document.createElement('li');
-	item.className = 'sum';
-	const [name, code] = [document.createElement('span'), document.createElement('code')];
-	name.textContent = `c. ${at}`;
-	code.textContent = `${sha.slice(0, 20)}…`;
-	item.append(name, code);
-	return item;
+interface Made {
+	pdf: Bytes;
+	shots: Shot[];
+	took: number;
 }
 
-async function write(): Promise<void> {
+async function make(): Promise<Made> {
 	const shots = await Promise.all(state.chosen.map(shot));
 	const pages = await Promise.all(
 		shots.map(async ({ index, bytes }) => ({
@@ -107,11 +103,38 @@ async function write(): Promise<void> {
 	const pdf = writePdf('Ms. 12', pages);
 	const took = performance.now() - began;
 	written = { pdf, zip: bundle(pdf, shots) };
-	part('#result').textContent = result(pdf, shots, took);
-	part('#hashes').replaceChildren(...shots.map(sum));
-	part('#made').hidden = false;
-	play('tap');
-	say('The PDF is written.');
+	return { pdf, shots, took };
+}
+
+/** What changed comes in from below, once the band has closed. */
+function arrive(element: HTMLElement): void {
+	if (calm.matches) return;
+	element.animate(
+		[
+			{ opacity: 0, translate: '0 8px' },
+			{ opacity: 1, translate: '0 0' }
+		],
+		{
+			duration: 520,
+			easing: 'cubic-bezier(0.2, 0.9, 0.25, 1.05)'
+		}
+	);
+}
+
+async function write(button: HTMLButtonElement): Promise<void> {
+	button.disabled = true;
+	try {
+		// The file is written while the gathering closes: the result appears with the band.
+		const [{ pdf, shots, took }] = await Promise.all([make(), seal()]);
+		const [shown, made] = [part('#result'), part('#made')];
+		shown.textContent = result(pdf, shots, took);
+		made.hidden = false;
+		arrive(shown);
+		arrive(made);
+		say('The PDF is written.');
+	} finally {
+		button.disabled = false;
+	}
 }
 
 function save(bytes: Bytes | undefined, name: string, type: string): void {
@@ -126,8 +149,9 @@ function save(bytes: Bytes | undefined, name: string, type: string): void {
 }
 
 export function offer(): void {
-	find('#write', HTMLButtonElement).addEventListener('click', () => {
-		write().catch(() => {
+	const button = find('#write', HTMLButtonElement);
+	button.addEventListener('click', () => {
+		write(button).catch(() => {
 			part('#result').textContent = 'A photograph did not load. Check the connection, then write the PDF again.';
 		});
 	});

@@ -15,16 +15,9 @@ export const wait = (ms: number): Promise<void> => new Promise((done) => setTime
 /** Where something sounds, from -1 (left) to 1. */
 export const pan = (x: number): number => (x / innerWidth) * 2 - 1;
 
-/** For those who listen to the page. */
-let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+/** For those who listen to the page: screen readers say it, nobody sees it. */
 export function say(text: string): void {
-	const note = part('#live');
-	note.textContent = text;
-	note.classList.add('visible');
-	clearTimeout(noticeTimer);
-	noticeTimer = setTimeout(() => {
-		note.classList.remove('visible');
-	}, 3200);
+	part('#live').textContent = text;
 }
 
 export function list(selector: string): string[] {

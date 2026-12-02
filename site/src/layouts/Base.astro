@@ -48,6 +48,8 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 		<title>{title}</title>
 		<link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
 		<script>
+			import '../scripts/mail.ts';
+
 			document.addEventListener('contextmenu', (event) => event.preventDefault());
 		</script>
 	</head>
@@ -56,7 +58,9 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 		<aside class="banner" aria-label="Report a bug">
 			<strong>Found a bug?</strong>
 			<span>
-				Write to <a href="mailto:krishnak.pilato@gmail.com">krishnak.pilato@gmail.com</a>
+				<a href="https://github.com/krishnapilato/pixelpaper/issues" data-mail="otalip.kanhsirk moc.liamg">
+					Write to me
+				</a>
 			</span>
 		</aside>
 	</body>

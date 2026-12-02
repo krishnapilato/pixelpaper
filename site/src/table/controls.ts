@@ -3,7 +3,7 @@ import { calm, part, say } from './dom.ts';
 import { folio } from './layout.ts';
 import { contrast, light } from './panels.ts';
 import { choose, goTo, showCamera, showLight, showList, showPage } from './scenes.ts';
-import { play, toggleSound } from './sound.ts';
+import { play } from './sound.ts';
 import { nameOf, readyMade, recipe, reorder, stage, state } from './state.ts';
 
 function gather(): void {
@@ -90,11 +90,6 @@ function onClick(selector: string, act: () => void): void {
 }
 
 export function connect(): void {
-	onClick('#sound-toggle', () => {
-		const enabled = toggleSound();
-		part('#sound-toggle').ariaPressed = String(enabled);
-		part('#sound-toggle').title = enabled ? 'Mute sound' : 'Enable sound';
-	});
 	onClick('#reset-edits', () => {
 		Object.assign(recipe(state.focus), { turns: 0, light: 1, contrast: 1 });
 		showPage();

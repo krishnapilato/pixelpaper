@@ -1,11 +1,12 @@
 /** The visitor sits down at the table. */
+import { banner } from './banner.ts';
 import { connect } from './controls.ts';
 import { offer } from './deliver.ts';
 import { calm, find, part } from './dom.ts';
 import { listen } from './hands.ts';
 import type { Scene } from './layout.ts';
-import { drawBadges, drawChosen } from './panels.ts';
-import { layDown, show } from './scenes.ts';
+import { drawAhead, drawBadges, drawChosen } from './panels.ts';
+import { invite, layDown, show } from './scenes.ts';
 import { Stage } from './stage.ts';
 import { setStage, stage, state, urls } from './state.ts';
 
@@ -34,6 +35,24 @@ function watch(): void {
 	});
 }
 
+/** Twice at most, and only when nobody has touched anything for a while. */
+function inviteWhenIdle(): void {
+	let quiet: ReturnType<typeof setTimeout> | undefined;
+	let left = 2;
+	const again = (): void => {
+		clearTimeout(quiet);
+		if (left > 0)
+			quiet = setTimeout(() => {
+				left--;
+				invite();
+				again();
+			}, 4500);
+	};
+	for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart'])
+		addEventListener(type, again, { passive: true });
+	again();
+}
+
 async function begin(): Promise<void> {
 	const canvas = find('.stage', HTMLCanvasElement);
 	setStage(new Stage(canvas, part('.free')));
@@ -50,10 +69,15 @@ async function begin(): Promise<void> {
 	connect();
 	offer();
 	watch();
+	inviteWhenIdle();
 	drawChosen();
+	drawAhead();
 	document.documentElement.classList.add('ready');
 	stage.wake();
 }
+
+// The banner works even where the table cannot be drawn.
+banner();
 
 begin().catch(() => {
 	// No WebGL: the words are still there.

@@ -18,7 +18,7 @@ show. Screen, previews and exports run the same GPU program, a strip at a time, 
 **Redaction removes pixels from copies, not from the original.** The black box is drawn into the new file, which carries no
 metadata. The original stays on the phone, because originals are never written over; the editor says so.
 
-**Phones only.** The release APK carries arm64 libraries. Every phone with Android 15 is 64-bit.
+**Phones only.** The release APK carries arm64 libraries: the app is for 64-bit phones and tablets.
 
 **Own PDF writer.** Two hundred lines that stream JPEG bytes as they are. A library would decode, hold pages in memory,
 or both. HEIC, PNG, WebP, CMYK, mirrored and recoloured pages are redrawn at up to 8192 px, JPEG quality 98.
@@ -56,5 +56,9 @@ list Greek; Tesseract needs 14 to 25 MB of language files. The app stays under 6
 
 **Not there yet.** Finding the edges of a page, and a generated baseline profile.
 
-**Android 15 and up.** Built for Android 17 (compiled against 37.2, targets 37), installable from Android 15, as the web guide
-promises. Lint's `NewApi` check keeps newer calls out. Shown running on Android 16 and 17; not yet on 15.
+**Android 16 and up.** Built for Android 17 (compiled against 37.2, targets 37), installable from Android 16, as the web page
+promises: the strictest settings of the manifest, such as `intentMatchingFlags`, exist only from 16. Lint's `NewApi` check
+keeps newer calls out. Shown running on Android 16 and 17.
+
+> [!WARNING]
+> Not yet in the code: `app/build.gradle.kts` still says `minSdk = 35` (Android 15). It moves to 36 in the next update.

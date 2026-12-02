@@ -23,47 +23,39 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 	title="PixelPaper for Android"
 	description="Photographs and documents on one table. Try the new PixelPaper for Android: gather sheets, change their order, and write a real PDF without touching the originals."
 >
-	<button
-		id="sound-toggle"
-		class="sound-toggle"
-		type="button"
-		aria-pressed="true"
-		aria-label="Sound effects"
-		title="Mute sound"
-	>
-		<svg
-			viewBox="0 0 24 24"
-			aria-hidden="true"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="1.6"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-		>
-			<path d="M11 5 6 9H3v6h3l5 4Z" />
-			<path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
-			<path class="sound-off" d="m16 9 5 6m0-6-5 6" />
-		</svg>
-	</button>
 	<canvas class="stage" aria-hidden="true"></canvas>
 	<div class="shade" aria-hidden="true"></div>
 	<div class="free" aria-hidden="true"></div>
 	<div class="badges" aria-hidden="true"></div>
-	<p id="live" class="status-note" role="status" aria-live="polite"></p>
+	<p id="live" class="unseen" role="status" aria-live="polite"></p>
 	<script type="application/json" id="sheets" set:html={JSON.stringify(sheets)} />
 	<script type="application/json" id="names" set:html={JSON.stringify(names)} />
 	<main>
 		<section id="table" class="table">
 			<div class="words">
-				<h1>Every page you photograph, on one table.</h1>
-				<p>
-					The new PixelPaper has no archive to open and no gallery to leave. Loose photographs and finished documents
-					lie together, and you work on them where they are.
+				<p class="byline">
+					Designed on paper by{' '}
+					<a href="https://www.linkedin.com/in/khovakrishnapilato/" rel="author">
+						Khova Krishna Pilato
+					</a>
 				</p>
+				<h1>Every page you photograph, on one table.</h1>
+				<p>No archive, no gallery: photographs and documents lie together, and you work on them where they are.</p>
 				<p class="try">Drag across the sheets in the order you want them.</p>
-				<button type="button" class="button large" id="gather-now">
-					Gather five for me
-				</button>
+				<div class="actions">
+					<button type="button" class="button" id="gather-now">
+						Gather five for me
+					</button>
+					<a
+						class="button tonal"
+						href="https://github.com/krishnapilato/pixelpaper/releases/latest/download/PixelPaper-demo.apk"
+					>
+						Download the demo
+					</a>
+				</div>
+				<p class="hint">
+					Note: the demo needs Android 16 or later. On Google Play, in closed testing in the coming days.
+				</p>
 				<fieldset id="pick" class="pick unseen">
 					<legend>Choose sheets</legend>
 					{names.map((name) => (
@@ -79,12 +71,8 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 			<div class="words">
 				<h2>Pick pages up and they become a document.</h2>
 				<p>
-					The sheets come together, square their edges and close with a band. Bookbinders call folded sheets sewn as one
-					a gathering, and so do I. It stays on the table, among the photographs it was made from.
-				</p>
-				<p>
-					In the previous app this took a second screen, a dialog, a name and a wait. A name can come later: you write
-					it on the band.
+					They square their edges and close with a band: a gathering, as bookbinders say. No dialog, no second screen;
+					the name goes on the band.
 				</p>
 			</div>
 		</section>
@@ -92,10 +80,7 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 		<section id="list">
 			<div class="words">
 				<h2>Reordering moves a line, not a file.</h2>
-				<p>
-					A gathering is a list: which photographs, in which order, and what to change on each. Move one and the others
-					make room. Nothing is copied and nothing is compressed again.
-				</p>
+				<p>Move one and the others make room. Nothing is copied, nothing is compressed again.</p>
 				<p class="try">Drag a sheet, or use the list. Tap one to open it.</p>
 				<ol id="order" class="order"></ol>
 				<template id="order-line">
@@ -118,11 +103,8 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 
 		<section id="page">
 			<div class="words">
-				<h2>Changes are a recipe. The photograph stays as you shot it.</h2>
-				<p>
-					Saving an edit in the previous app replaced the picture. A scholar cannot go back to another city to shoot a
-					folio again, so this one never writes over an original. Undo reaches all the way back, always.
-				</p>
+				<h2>Changes are a recipe.</h2>
+				<p>The photograph stays as you shot it, and undo reaches all the way back.</p>
 				<div class="tools">
 					<p id="page-name" class="page-name"></p>
 					<label>
@@ -173,9 +155,8 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 			<div class="words">
 				<h2>The PDF is written when you hand it over.</h2>
 				<p>
-					Each photograph’s bytes go into the file as they are, a little at a time, so a hundred pages never sit in
-					memory at once. This page does the same. Nothing leaves your device: the sheets are samples, and your browser
-					writes the file.
+					Each photograph goes in as it is, a little at a time, so a hundred pages never sit in memory. Here your
+					browser writes it, and nothing leaves your device.
 				</p>
 				<div class="tools">
 					<button type="button" class="button large" id="write">
@@ -191,11 +172,7 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 								Save everything
 							</button>
 						</div>
-						<p>
-							Everything means the PDF, the originals, an index with shelfmark and folio, and a checksum for each
-							photograph.
-						</p>
-						<ul id="hashes" class="hashes"></ul>
+						<p class="hint">Everything: the PDF, the originals, an index and a checksum for each.</p>
 					</div>
 				</div>
 			</div>
@@ -212,8 +189,8 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 			<div class="words">
 				<h2>A camera for reading rooms.</h2>
 				<p>
-					Exposure and white balance stay where you lock them from one folio to the next, as far as your phone allows.
-					The flash does not fire. Shelfmark and folio count themselves, so every file knows what it is.
+					Exposure and white balance stay locked from folio to folio, and the flash never fires. Shelfmark and folio
+					count themselves.
 				</p>
 				<div class="tools">
 					<dl>
@@ -247,25 +224,8 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 
 		<section id="open" class="open">
 			<div class="words wide">
-				<h2>I started again, on purpose.</h2>
-				<p>
-					The app on Google Play was made with Flutter, to reach Android and iPhone from one place. It reached Android.
-					So this one is written for Android alone, in Kotlin, with Jetpack Compose, Material 3 and the Android 17 SDK
-					(37.2). It is the only way to know what happens to every byte of a photograph.
-				</p>
-				<h3>Try it on your phone</h3>
-				<p>
-					The demo has the sheets of this page already on its table. It needs Android 15 or later, and Android will warn
-					you that it does not come from a store.
-				</p>
-				<p>
-					<a
-						class="button large"
-						href="https://github.com/krishnapilato/pixelpaper/releases/latest/download/PixelPaper-demo.apk"
-					>
-						Download the demo
-					</a>
-				</p>
+				<h2>Written for Android alone.</h2>
+				<p>Kotlin, Jetpack Compose and Material 3 on the Android 17 SDK: to know what happens to every byte.</p>
 				<h3>What you can hold me to</h3>
 				<ul class="facts">
 					<li>
@@ -277,27 +237,32 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 						<a href={`${base}/privacy/`}>How privacy works</a>.
 					</li>
 					<li>
-						<strong>One permission: the camera.</strong> It is what lets the app lock the exposure and keep the flash
-						off.
+						<strong>One permission: the camera.</strong> To lock the exposure and keep the flash off.
 					</li>
 					<li>
-						<strong>Android 15 or later.</strong> On phones and tablets with a 64-bit processor.
+						<strong>Android 16 or later.</strong> On 64-bit phones and tablets.
 					</li>
 					<li>
-						<strong>What you hide does not leave.</strong> A redacted name is removed from the pixels of every copy you
-						share or save, not covered. The original on your phone keeps it, because originals are never written over.
-					</li>
-					<li>
-						<strong>What you have today comes along.</strong> It reads the library of the previous app.
+						<strong>What you hide does not leave.</strong> A redacted name is removed from every copy you share or save;
+						the original keeps it.
 					</li>
 				</ul>
-				<p>
-					In the coming weeks: the folder with index and checksums, which this page already writes, finding the edges of
-					a page by itself, and the fixes you ask for.
+				<h3>Try it on your phone</h3>
+				<div class="actions">
+					<a
+						class="button large"
+						href="https://github.com/krishnapilato/pixelpaper/releases/latest/download/PixelPaper-demo.apk"
+					>
+						Download the demo
+					</a>
+				</div>
+				<p class="hint">
+					Its table already holds these sheets. Android will warn you that it does not come from a store. On Google
+					Play, in closed testing in the coming days.
 				</p>
-				<p>
-					What you touched here is a sketch of the app, made for the web. The sheets were drawn by a program: they are
-					not photographs of real documents. The PDF, the index and the checksums are real.
+				<p class="hint">
+					Coming next: the folder this page already writes, finding the edges of a page, and the fixes you ask for. The
+					sheets here were drawn by a program; the PDF, the index and the checksums are real.
 				</p>
 			</div>
 		</section>

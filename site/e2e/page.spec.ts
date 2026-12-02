@@ -102,7 +102,7 @@ test('dragging reorders only inside the invisible boundary', async ({ page }) =>
 	await expect(boundary).toBeHidden();
 });
 
-test('sound and resetting edits', async ({ page }) => {
+test('resetting edits', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await sit(page);
 	await go(page, 'page');
@@ -113,10 +113,31 @@ test('sound and resetting edits', async ({ page }) => {
 	await expect(page.locator('#light')).toHaveValue('0');
 	await expect(page.locator('#reset-edits')).toBeDisabled();
 	await expect(page.locator('#recipe')).toContainText('Recipe: nothing.');
-	await page.locator('#sound-toggle').click();
-	await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'false');
-	await page.locator('#sound-toggle').click();
-	await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the banner steps aside while reading on and comes back', async ({ page }) => {
+	await sit(page);
+	const bar = page.locator('.banner');
+	// No address in the page for bots to find; a person reaching the link gets one.
+	expect(await page.content()).not.toMatch(/[\w.]+@[\w.]+\.[a-z]{2,}/i);
+	const scroll = (by: number): Promise<void> =>
+		page.evaluate((y) => {
+			scrollBy({ top: y, behavior: 'instant' });
+		}, by);
+	await expect(bar).not.toHaveClass(/away/);
+	await scroll(900);
+	await expect(bar).toHaveClass(/away/);
+	await scroll(-200);
+	await expect(bar).not.toHaveClass(/away/);
+	await scroll(600);
+	await expect(bar).toHaveClass(/away/);
+	await page.evaluate(() => {
+		scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+	});
+	await expect(bar).not.toHaveClass(/away/);
+	const mail = bar.getByRole('link', { name: 'Write to me' });
+	await mail.focus();
+	await expect(mail).toHaveAttribute('href', /^mailto:\S+@\S+\.\S+$/);
 });
 
 for (const path of ['./', './privacy/'])

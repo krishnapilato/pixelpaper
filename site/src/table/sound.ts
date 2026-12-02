@@ -72,12 +72,6 @@ function make(kind: Kind, rate: number): Float32Array<ArrayBuffer> {
 const LOUD: Record<Kind, number> = { lift: 0.05, land: 0.09, tap: 0.14, band: 0.09, shutter: 0.1 };
 
 let context: AudioContext | null = null;
-let enabled = true;
-
-export function toggleSound(): boolean {
-	enabled = !enabled;
-	return enabled;
-}
 const buffers = new Map<Kind, AudioBuffer>();
 
 function wake(): void {
@@ -101,7 +95,6 @@ addEventListener('keydown', wake, { once: true, capture: true });
 
 /** `x` from -1 (left) to 1. */
 export function play(kind: Kind, x = 0): void {
-	if (!enabled) return;
 	const buffer = buffers.get(kind);
 	if (!context || !buffer) return;
 	// Suspended in the background, or interrupted by a call.

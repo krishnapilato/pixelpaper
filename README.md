@@ -1,17 +1,11 @@
 <h1><img src="docs/logo.svg" width="36" alt="" align="top"> PixelPaper</h1>
 
-Photographs and documents on one table. An Android app for people who photograph pages: no account, no cloud, no
+Every page you photograph, on one table. An Android app for people who photograph pages: no account, no cloud, no
 internet permission.
 
 [![Release](https://img.shields.io/github/v/release/krishnapilato/pixelpaper?label=Release&logo=github&style=flat-square&labelColor=1a1b20&color=2b4678&logoColor=adc6ff)](https://github.com/krishnapilato/pixelpaper/releases/latest)
 [![Checks](https://img.shields.io/github/actions/workflow/status/krishnapilato/pixelpaper/android.yml?branch=main&label=Checks&logo=githubactions&style=flat-square&labelColor=1a1b20&logoColor=adc6ff)](https://github.com/krishnapilato/pixelpaper/actions)
-![Android](https://img.shields.io/badge/Android-15%2B-2b4678?style=flat-square&labelColor=1a1b20&logo=android&logoColor=adc6ff)
-![Kotlin](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkrishnapilato%2Fpixelpaper%2Fmain%2Fgradle%2Flibs.versions.toml&query=%24.versions.kotlin&label=Kotlin&logo=kotlin&style=flat-square&labelColor=1a1b20&color=2b4678&logoColor=adc6ff)
-![Compose BOM](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkrishnapilato%2Fpixelpaper%2Fmain%2Fgradle%2Flibs.versions.toml&query=%24.versions.composeBom&label=Compose%20BOM&logo=jetpackcompose&style=flat-square&labelColor=1a1b20&color=2b4678&logoColor=adc6ff)
-![Material](https://img.shields.io/badge/Material-3%20Expressive-2b4678?style=flat-square&labelColor=1a1b20&logo=materialdesign&logoColor=adc6ff)
-![Gradle](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkrishnapilato%2Fpixelpaper%2Fmain%2Fgradle%2Fwrapper%2Fgradle-wrapper.properties&search=gradle-%28%5B0-9.%5D%2B%29-bin&replace=%241&label=Gradle&logo=gradle&style=flat-square&labelColor=1a1b20&color=2b4678&logoColor=adc6ff)
-![AGP](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkrishnapilato%2Fpixelpaper%2Fmain%2Fgradle%2Flibs.versions.toml&query=%24.versions.agp&label=AGP&logo=androidstudio&style=flat-square&labelColor=1a1b20&color=2b4678&logoColor=adc6ff)
-![Permission](https://img.shields.io/badge/Permission-camera%20only-2b4678?style=flat-square&labelColor=1a1b20&logo=letsencrypt&logoColor=adc6ff)
+![Android](https://img.shields.io/badge/Android-16%2B-2b4678?style=flat-square&labelColor=1a1b20&logo=android&logoColor=adc6ff)
 
 <p>
   <img src="docs/screenshots/table.webp" width="190" alt="The table, with photographs and documents together">
@@ -26,67 +20,39 @@ internet permission.
   <img src="docs/screenshots/settings.webp" width="190" alt="Settings">
 </p>
 
-**[Download the app](https://github.com/krishnapilato/pixelpaper/releases/latest)** or **[the demo](https://github.com/krishnapilato/pixelpaper/releases/latest/download/PixelPaper-demo.apk)**, with
-sample sheets on the table. See the [web page](https://krishnapilato.github.io/pixelpaper/). Why things are the way they are:
-[DECISIONS.md](DECISIONS.md).
+**[Try it on the web](https://krishnapilato.github.io/pixelpaper/)** ·
+**[Download the app](https://github.com/krishnapilato/pixelpaper/releases/latest)** ·
+**[Download the demo](https://github.com/krishnapilato/pixelpaper/releases/latest/download/PixelPaper-demo.apk)**, with
+sample sheets already on the table. On Google Play it arrives in closed testing in the coming days.
 
-| Where | What |
-| --- | --- |
-| `app/` | The app |
-| `benchmark/` | Macrobenchmarks and the baseline profile |
-| `site/` | The web page |
-| `web/` | The guide of the app on Google Play today |
+> [!WARNING]
+> The app needs Android 16 or later, but the code still says `minSdk = 35` (Android 15): it moves to 36 in the next
+> update. Until then the APK of this release also installs on Android 15.
 
-## How it is built
+Designed on paper and written by [Khova Krishna Pilato](https://www.linkedin.com/in/khovakrishnapilato/). Why things are
+the way they are: [DECISIONS.md](DECISIONS.md).
 
-```mermaid
-flowchart TD
-    UI["Screens (Compose)"] -- "asks" --> VM["View models"]
-    VM -- "state" --> UI
-    VM -- "asks" --> L["Library: the one source of truth"]
-    L -- "flows and pages" --> VM
-    L --> DB[("Room: what lies on the table")]
-    L --> F["FileStore: originals, never written over"]
-    VM -- "long jobs" --> W["Work: one at a time"]
-    W --> I["Importer"]
-    W --> E["Exporter"]
-    I --> L
-    E --> H["Handover: the system sheet"]
-```
+## What you can hold me to
 
-State goes up, requests go down, and every piece of state has one owner. Nothing is copied, so nothing has to be kept in
-step.
+- **Originals are never written over.** Cropped, turned or brightened, the file you shot is still there.
+- **No internet permission.** No account, no cloud, nothing measured.
+- **One permission: the camera.** To lock the exposure and keep the flash off.
+- **What you hide does not leave.** A redacted name is removed from every copy you share or save; the original keeps
+  it.
 
-### A large library stays light
+## How it works
+
+- **One table.** Photographs and documents lie in one paged grid; a document wears a band with its name.
+- **A document is a list.** Gathering sheets writes rows, not files: instant, and nothing is copied.
+- **An edit is a recipe.** Crop, light and marks are kept beside the original and drawn by one GPU program, on screen
+  and in every copy that leaves.
+- **A PDF is written when it is handed over:**
 
 ```mermaid
 flowchart LR
-    DB[("100 000 rows")] -- "60 at a time, 300 kept" --> P["Paging"]
-    P --> G["Lazy grid: only what is on screen"]
-    O["Original, 50 MP"] -- "once" --> T["Preview on disk, 384 px"]
-    T --> M["Memory cache, 20% of the heap"]
-    M --> G
-```
-
-### An edit is a recipe
-
-```mermaid
-flowchart LR
-    O["Original, never written over"] --> S
-    R["Recipe: crop, light, marks"] --> S["One GPU program"]
-    S --> V["Screen"]
-    S --> T["Previews"]
-    S --> F["The copy that leaves"]
-```
-
-### A PDF is a list until it is handed over
-
-```mermaid
-flowchart LR
-    S["Pick sheets in order"] --> A["A list of files: instant, no copies"]
-    A --> X{"Does the page change pixels?"}
+    A["A list of photographs"] --> X{"Does the page change pixels?"}
     X -- "no" --> J["JPEG bytes copied as they are"]
-    X -- "yes" --> R["Redrawn, one page at a time"]
+    X -- "yes" --> R["Redrawn once, one page at a time"]
     J --> PDF["Streamed PDF"]
     R --> PDF
 ```
@@ -98,18 +64,27 @@ flowchart LR
 ./gradlew :app:assemblePreview     # release code, installed next to the real app
 ./gradlew :app:assembleDemo        # the same, with sample sheets on the table
 ./gradlew check spotlessCheck      # tests, lint, budgets, format
-./gradlew :app:generateBaselineProfile :benchmark:connectedBenchmarkReleaseAndroidTest
 ```
 
-## What fails the build
-
-Any compiler warning, any lint warning, anything unused, any file out of format, and any budget:
+Any compiler warning, any lint warning, anything unused, any file out of format and any budget fails the build:
 
 | Budget | Limit |
 | --- | --- |
 | Release APK | 6 MB, today 5.8 |
-| Permissions | camera |
+| Permissions | the camera |
 | Components open to other apps | the launcher, and the profile installer guarded by `DUMP` |
 | PDF of 30 photographs of 8 MB | 4 s |
 | Preview cache | 96 MB on disk, 20% of the heap in memory |
 | Space always left free | 128 MB |
+
+| Where | What |
+| --- | --- |
+| `app/` | The app |
+| `benchmark/` | Macrobenchmarks and the baseline profile |
+| `site/` | The web page, with its own [README](site/README.md) |
+| `web/` | The guide published at `/guide/` |
+
+## License
+
+Proprietary: all rights reserved. The code is here to be read, not reused; see [LICENSE](LICENSE). Third-party
+libraries and fonts keep their own licences.

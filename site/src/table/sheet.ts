@@ -97,6 +97,12 @@ export class Sheet {
 		this.landed = landed;
 	}
 
+	/** The visitor is scrolling fast: it goes where it is going without waiting, and briskly. */
+	hurry(): void {
+		this.feel = QUICK;
+		this.wait = Math.min(this.wait, 0.04);
+	}
+
 	jump(): void {
 		this.wait = 0;
 		for (const key of KEYS) Object.assign(this.springs[key], { at: this.springs[key].goal, speed: 0 });

@@ -231,8 +231,67 @@ function showScene(scene: Scene, from: Scene): void {
 	}
 }
 
+/** The scenes in the order of the page. */
+const ORDER: readonly Scene[] = ['table', 'gather', 'list', 'page', 'deliver', 'camera', 'open'];
+let shown = 0;
+
+/** Scenes skipped, or one left almost at once: the sheets must already be there when the words arrive. */
+function hurried(from: Scene, next: Scene): boolean {
+	const now = performance.now();
+	const fast = now - shown < 450 || Math.abs(ORDER.indexOf(next) - ORDER.indexOf(from)) > 1;
+	shown = now;
+	return fast && !calm.matches;
+}
+
+/** The PDF is being written: the band comes off, the edges are squared once more, and it closes again. */
+export async function seal(): Promise<void> {
+	const { area } = stage;
+	const here = (): boolean => state.scene === 'deliver';
+	if (!here()) return;
+	stage.bind(false);
+	stage.wake();
+	if (!calm.matches) {
+		settle(area, 0.5, { feel: QUICK, stagger: 0.03 });
+		play('lift');
+		stage.wake();
+		await wait(360);
+		if (!here()) return;
+		settle(area, 1, { feel: QUICK });
+		play('tap');
+		stage.wake();
+		await wait(220);
+	}
+	if (!here()) return;
+	bindPile(area);
+	play('band');
+	stage.wake();
+	await wait(calm.matches ? 0 : 280);
+}
+
+/** On a table nobody has touched yet, a few sheets lift a corner, the way a hand would run across them. */
+export function invite(): void {
+	if (state.scene !== 'table' || state.chosen.length > 0 || calm.matches) return;
+	const poses = loose(stage.area);
+	for (const i of [0, 1, 2, 3]) {
+		const [pose, sheet] = [poses[i], sheetOf(i)];
+		if (!pose || !sheet) continue;
+		const untouched = (): boolean => state.scene === 'table' && !state.chosen.includes(i);
+		setTimeout(() => {
+			if (!untouched()) return;
+			sheet.go({ ...pose, z: pose.z + 0.18, curl: pose.curl + 0.22, ...BRIGHT }, QUICK);
+			stage.wake();
+			setTimeout(() => {
+				if (!untouched()) return;
+				sheet.go({ ...pose, ...BRIGHT }, CALM);
+				stage.wake();
+			}, 240);
+		}, i * 120);
+	}
+}
+
 export function show(next: Scene): void {
 	const from = state.scene;
+	const fast = hurried(from, next);
 	state.scene = next;
 	document.documentElement.dataset['scene'] = next;
 	for (const section of document.querySelectorAll('main > section')) {
@@ -244,11 +303,16 @@ export function show(next: Scene): void {
 	stage.canvas.style.touchAction = next === 'list' ? 'none' : 'pan-y';
 	stage.light(stage.area, false);
 	showScene(next, from);
-	// Coming from the table the gathering has sounds of its own; every other change of scene rustles.
-	const gathers = next === 'gather' && from === 'table' && !calm.matches;
-	if (next !== from && !gathers) play('lift');
+	if (fast) for (const sheet of stage.sheets) sheet.hurry();
+	rustle(from, next);
 	drawChosen();
 	stage.wake();
+}
+
+/** Coming from the table the gathering has sounds of its own; every other change of scene rustles. */
+function rustle(from: Scene, next: Scene): void {
+	const gathers = next === 'gather' && from === 'table' && !calm.matches;
+	if (next !== from && !gathers) play('lift');
 }
 
 export function goTo(id: Scene): void {
