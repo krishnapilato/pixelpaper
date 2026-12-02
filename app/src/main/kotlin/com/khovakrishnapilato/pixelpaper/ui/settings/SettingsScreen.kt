@@ -73,6 +73,20 @@ fun SettingsScreen(
             item(key = "library") { LibraryGroup(model, onGo) }
             item(key = "look") { LookGroup(model) }
             item(key = "about") { AboutGroup(onGo) }
+            if (BuildConfig.SAMPLES) {
+                item(key = "demo") {
+                    Group(stringResource(R.string.stress_group)) {
+                        Row(
+                            place = 0,
+                            count = 1,
+                            icon = R.drawable.ic_storage,
+                            title = stringResource(R.string.stress_title),
+                            body = stringResource(R.string.stress_row_body),
+                            onClick = { onGo(Place.Stress) },
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -220,4 +220,20 @@
     <string name="tool_ellipse">Ellipse</string>
     <string name="tool_redact">Redact</string>
     <string name="tool_eraser">Eraser</string>
+
+    <string name="stress_group">Demo</string>
+    <string name="stress_title">Stress test</string>
+    <string name="stress_row_body">20 photographs of 50 megapixels, a PDF of 20 pages</string>
+    <string name="stress_body">Twenty photographs of 50 megapixels come in, get their previews, some are edited, and all of them become a PDF, with the same code as the app. It takes about 400 MB and a few minutes, and everything is deleted at the end.</string>
+    <string name="stress_prepare">Drawing the photographs</string>
+    <string name="stress_preview">Making the previews</string>
+    <string name="stress_edit">Editing four pages</string>
+    <string name="stress_gather">Gathering them</string>
+    <string name="stress_write">Writing the PDF</string>
+    <string name="stress_memory">Memory</string>
+    <string name="stress_memory_now">%1$d MB now, %2$d MB at most, of %3$d MB on the phone</string>
+    <string name="stress_passed">Passed</string>
+    <string name="stress_stopped">Stopped</string>
+    <string name="stress_again">Run again</string>
+    <string name="stress_clean">Delete the test files</string>
 </resources>

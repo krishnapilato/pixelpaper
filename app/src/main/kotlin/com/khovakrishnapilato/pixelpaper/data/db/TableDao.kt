@@ -57,6 +57,9 @@ interface TableDao {
     )
     fun observeLargest(limit: Int): Flow<List<TableItem>>
 
+    @Query("SELECT id FROM items WHERE deleted_at IS NULL AND kind = 'PHOTO' ORDER BY id DESC LIMIT :limit")
+    suspend fun newestPhotos(limit: Int): List<Long>
+
     @Query("SELECT id FROM items WHERE deleted_at IS NOT NULL")
     suspend fun trashedIds(): List<Long>
 

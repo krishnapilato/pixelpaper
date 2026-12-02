@@ -21,11 +21,14 @@ import com.khovakrishnapilato.pixelpaper.media.Exporter
 import com.khovakrishnapilato.pixelpaper.media.Importer
 import com.khovakrishnapilato.pixelpaper.media.PdfPages
 import com.khovakrishnapilato.pixelpaper.media.Renderer
+import com.khovakrishnapilato.pixelpaper.media.Thumbnail
 import com.khovakrishnapilato.pixelpaper.media.Thumbnails
 import com.khovakrishnapilato.pixelpaper.media.pictureLoader
 import com.khovakrishnapilato.pixelpaper.state.Handover
 import com.khovakrishnapilato.pixelpaper.state.Messages
 import com.khovakrishnapilato.pixelpaper.state.Work
+import com.khovakrishnapilato.pixelpaper.stress.StressTest
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -66,6 +69,16 @@ class AppContainer(app: Application) {
     val exporter = Exporter(library, files, renderer, io)
     val handover = Handover(app.contentResolver, work, messages, io)
     private val thumbnails = Thumbnails(files, renderer, io)
+
+    private val activities = app.getSystemService(ActivityManager::class.java)
+
+    /** The memory of the phone, at this moment. */
+    val memory: ActivityManager.MemoryInfo get() = ActivityManager.MemoryInfo().also(activities::getMemoryInfo)
+
+    suspend fun preview(thumbnail: Thumbnail): File = thumbnails.get(thumbnail)
+
+    /** Only the demo has one. */
+    val stress: StressTest? = if (BuildConfig.SAMPLES) StressTest(this, app.assets) else null
 
     fun pictureLoader(context: PlatformContext): ImageLoader = pictureLoader(context, thumbnails, renderer, io)
 }

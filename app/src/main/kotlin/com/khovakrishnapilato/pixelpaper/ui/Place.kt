@@ -28,6 +28,9 @@ sealed interface Place : NavKey {
     data object Licenses : Place
 
     @Serializable
+    data object Stress : Place
+
+    @Serializable
     data object Tutorial : Place
 
     @Serializable

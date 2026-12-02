@@ -74,6 +74,8 @@ class Library(
 
     suspend fun find(id: Long): ItemEntity? = dao.item(id)
 
+    suspend fun newestIds(limit: Int): List<Long> = dao.newestPhotos(limit)
+
     suspend fun pagesOf(itemId: Long): List<PageEntity> = dao.pages(itemId)
 
     /** Takes ownership of [file], which must be complete and inside the app's own cache. */

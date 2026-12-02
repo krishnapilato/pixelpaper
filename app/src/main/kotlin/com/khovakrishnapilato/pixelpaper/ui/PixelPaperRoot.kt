@@ -39,9 +39,11 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.khovakrishnapilato.pixelpaper.AppContainer
+import com.khovakrishnapilato.pixelpaper.BuildConfig
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.TableQuery
 import com.khovakrishnapilato.pixelpaper.state.Messages
+import com.khovakrishnapilato.pixelpaper.stress.StressScreen
 import com.khovakrishnapilato.pixelpaper.ui.camera.CameraScreen
 import com.khovakrishnapilato.pixelpaper.ui.camera.CameraViewModel
 import com.khovakrishnapilato.pixelpaper.ui.components.DeliveryEffect
@@ -171,6 +173,10 @@ private fun Places(container: AppContainer, backStack: NavBackStack<NavKey>) {
                         StorageScreen(viewModel { StorageViewModel(container) }, go, back)
                     }
                     entry<Place.Licenses> { LicensesScreen(back) }
+                    // Constant in each build: only the demo keeps the stress test and its screen.
+                    if (BuildConfig.SAMPLES) {
+                        entry<Place.Stress> { container.stress?.let { StressScreen(it, back) } }
+                    }
                     entry<Place.Tutorial> {
                         TutorialScreen(
                             onDone = {
