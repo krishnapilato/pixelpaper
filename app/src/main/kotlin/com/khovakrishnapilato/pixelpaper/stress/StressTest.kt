@@ -38,6 +38,11 @@ import kotlinx.coroutines.withContext
 /** What the test does, in order. */
 enum class Phase { PREPARE, IMPORT, PREVIEW, EDIT, GATHER, WRITE, DONE }
 
+/** How many pages of one kind, and how long they took altogether. */
+data class PageTimes(val pages: Int = 0, val millis: Long = 0) {
+    val eachMillis: Long get() = if (pages == 0) 0 else millis / pages
+}
+
 data class Reading(val atMillis: Long, val pssMb: Int)
 
 /** Everything the screen shows; one value, replaced as the test goes. */
@@ -55,6 +60,9 @@ data class StressState(
     val javaLimitMb: Int = 0,
     val phaseMillis: Map<Phase, Long> = emptyMap(),
     val pdfBytes: Long = 0,
+    /** Time spent on the pages copied byte for byte, and on those drawn again. */
+    val copied: PageTimes = PageTimes(),
+    val redrawn: PageTimes = PageTimes(),
     val photoBytes: Long = 0,
     val error: String? = null,
     val leftover: Boolean = false,
@@ -88,8 +96,7 @@ class StressTest(private val container: AppContainer, private val assets: AssetM
         job?.cancel()
     }
 
-    /** Everything the test made goes, photographs, document and files. */
-    /** What a stopped test left behind. */
+    /** What a stopped test left behind goes: photographs, document and files. */
     fun clean() {
         if (job?.isCompleted == false) return
         container.scope.launch {
@@ -260,8 +267,18 @@ class StressTest(private val container: AppContainer, private val assets: AssetM
 
     private suspend fun write(document: Long, report: (Int) -> Unit) {
         val item = container.library.find(document) ?: throw IOException("The document is gone")
-        val pdf = container.exporter.export(item, "Stress test") { done, _ -> report(done) }
-        state.update { it.copy(pdfBytes = pdf.length()) }
+        // The exporter says when it begins each page: the time between two is what that page cost.
+        val redrawn = container.library.pagesOf(document).map { !it.recipe.onlyTurns }
+        val starts = LongArray(redrawn.size + 1)
+        val pdf = container.exporter.export(item, "Stress test") { done, _ ->
+            if (done in 1..redrawn.size) starts[done - 1] = SystemClock.elapsedRealtime()
+            report(done)
+        }
+        starts[redrawn.size] = SystemClock.elapsedRealtime()
+        fun times(drawn: Boolean) = redrawn.indices.filter { redrawn[it] == drawn }.let { pages ->
+            PageTimes(pages.size, pages.sumOf { starts[it + 1] - starts[it] })
+        }
+        state.update { it.copy(pdfBytes = pdf.length(), copied = times(false), redrawn = times(true)) }
         withContext(Dispatchers.IO) { pdf.parentFile?.deleteRecursively() }
     }
 
@@ -278,6 +295,8 @@ class StressTest(private val container: AppContainer, private val assets: AssetM
             value.phaseMillis[phase]?.let { appendLine("${phase.name.lowercase()}: ${it / MILLIS} s") }
         }
         appendLine("PDF: ${value.pdfBytes / MIB} MB")
+        with(value.copied) { appendLine("Pages copied as they are: $pages, ${millis / MILLIS} s, $eachMillis ms each") }
+        with(value.redrawn) { appendLine("Pages drawn again: $pages, ${millis / MILLIS} s, $eachMillis ms each") }
         appendLine("Total: ${value.elapsedMillis / MILLIS} s")
         append(value.error?.let { "Stopped: $it" } ?: "No errors")
     }

@@ -56,22 +56,24 @@ flowchart LR
 ## Measured
 
 The demo has a stress test (Settings, Demo): 20 photographs of 50 megapixels come in, get their previews, four are
-cropped, lightened and cleaned, and all twenty become a PDF, through the same code as the app. Run three times on an
+cropped, lightened and cleaned, and all twenty become a PDF, through the same code as the app. Run five times on an
 **emulator** (Android 17, 4 GB of RAM, the GPU of a desktop), not yet on a phone:
 
 | | |
 | --- | --- |
 | Photographs | 20 × 50 MP, 454 MB |
 | PDF | 20 pages, 423 MB |
-| Whole test | 48–49 s |
-| Writing the PDF | 37–38 s: four edited pages redrawn at full size, sixteen copied as they are (not yet timed apart) |
+| Whole test | 47–49 s |
+| PDF pages copied as they are | 86 ms each (16 pages: 1.4 s) |
+| PDF pages redrawn at full size, because they were edited | 8.9–9.0 s each (4 pages: 35–36 s) |
 | Peak memory of the app | 419–621 MB of 3.9 GB |
 | Peak Java heap | 7–8 MB of 192 MB |
 | Scrolling the table | 6 % late frames, 17 ms at the median (Android's own Settings: 3 %, 17 ms) |
 | Errors, OutOfMemoryError | none |
 
-The first run made Android close 25 background processes while the edited pages were being drawn; the next two, on
-the same emulator after it had settled, none.
+The first run made Android close 25 background processes while the edited pages were being drawn; the next four, on
+the same emulator after it had settled, none. An edited page costs a hundred times a copied one: that is where to
+look first.
 
 ## Build
 
