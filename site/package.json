@@ -37,7 +37,7 @@
 		"eslint-config-prettier": "10.1.9",
 		"eslint-plugin-astro": "3.2.3",
 		"globals": "17.15.0",
-		"knip": "6.49.0",
+		"knip": "6.50.0",
 		"prettier": "3.10.1",
 		"prettier-plugin-astro": "1.1.2",
 		"size-limit": "14.3.0",
