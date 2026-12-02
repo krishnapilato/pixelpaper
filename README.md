@@ -63,17 +63,17 @@ cropped, lightened and cleaned, and all twenty become a PDF, through the same co
 | --- | --- |
 | Photographs | 20 × 50 MP, 454 MB |
 | PDF | 20 pages, 423 MB |
-| Whole test | 47–49 s |
-| PDF pages copied as they are | 86 ms each (16 pages: 1.4 s) |
-| PDF pages redrawn at full size, because they were edited | 8.9–9.0 s each (4 pages: 35–36 s) |
-| Peak memory of the app | 419–621 MB of 3.9 GB |
+| Whole test | 21 s |
+| PDF pages copied as they are | 66–96 ms each (16 pages: 1–1.5 s) |
+| PDF pages redrawn at full size, because they were edited | 2.1 s each (4 pages: 8 s) |
+| Peak memory of the app | 350 MB of 3.9 GB (before: 419–621 MB) |
 | Peak Java heap | 7–8 MB of 192 MB |
 | Scrolling the table | 6 % late frames, 17 ms at the median (Android's own Settings: 3 %, 17 ms) |
 | Errors, OutOfMemoryError | none |
 
 The first run made Android close 25 background processes while the edited pages were being drawn; the next four, on
-the same emulator after it had settled, none. An edited page costs a hundred times a copied one: that is where to
-look first.
+the same emulator after it had settled, none. An edited page used to take 9 s: the page is now drawn by the GPU in one pass instead of eight strips, and the colour
+of the paper is read from a small decoding of the file instead of the whole photograph.
 
 ## Build
 

@@ -46,7 +46,17 @@ data class Corners(val topLeft: Point, val topRight: Point, val bottomRight: Poi
 enum class Adjustment { LIGHT, CONTRAST, HIGHLIGHTS, SHADOWS, SHARPNESS, SATURATION, TEMPERATURE, TINT }
 
 /** What the page is made to look like. Stored by name too. */
-enum class Look { NATURAL, CLEAN, GREY, INK, NEGATIVE }
+enum class Look {
+    NATURAL,
+    CLEAN,
+    GREY,
+    INK,
+    NEGATIVE,
+    ;
+
+    /** These divide the photograph by the colour of its bare paper. */
+    val needsPaper: Boolean get() = this == CLEAN || this == INK
+}
 
 /**
  * What to change on a photograph when it is shown or written. The file itself is never touched, and an empty recipe

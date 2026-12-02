@@ -1,8 +1,11 @@
 package com.khovakrishnapilato.pixelpaper.media
 
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.ImageDecoder
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
+import java.io.File
 import kotlin.math.max
 
 /**
@@ -15,6 +18,29 @@ object PaperMap {
     private const val PAPER_SHARE = 0.88f
     private const val CHANNEL = 0xFF
     private val SHIFTS = intArrayOf(16, 8, 0)
+    private const val DECODED_LONG_SIDE = BLOCKS * BLOCK_PIXELS * 2
+
+    /** From the file, decoded small: a photograph of fifty megapixels is never read whole for this. */
+    fun of(file: File): Bitmap {
+        val small = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val scale = DECODED_LONG_SIDE.toFloat() / max(info.size.width, info.size.height)
+            if (scale < 1f) {
+                decoder.setTargetSize(
+                    max(1, (info.size.width * scale).toInt()),
+                    max(1, (info.size.height * scale).toInt()),
+                )
+            }
+        }
+        return try {
+            of(small)
+        } finally {
+            small.recycle()
+        }
+    }
+
+    /** For the looks that do not divide by the paper: one white pixel. */
+    fun blank(): Bitmap = createBitmap(1, 1).apply { eraseColor(Color.WHITE) }
 
     fun of(photo: Bitmap): Bitmap {
         val longSide = max(photo.width, photo.height)

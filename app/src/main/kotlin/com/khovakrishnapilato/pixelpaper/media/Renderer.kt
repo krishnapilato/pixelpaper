@@ -51,7 +51,7 @@ class Renderer(
             val full = probe.sizeOf(source) ?: throw UnreadableException()
             val drawn = marks.load(recipe.marks)
             val photo = decode(source, scaleFor(full, recipe, longSide))
-            val paper = PaperMap.of(photo)
+            val paper = if (recipe.look.needsPaper) PaperMap.of(source) else PaperMap.blank()
             try {
                 draw(photo, paper, recipe, drawn)
             } finally {
@@ -86,31 +86,46 @@ class Renderer(
         val fit = Homography.scale(width / stage.width, height / stage.height) * stage.matrix
         val shader = RecipeShader(photo, paper)
         val painter = MarkPainter()
+        val page: (Canvas) -> Unit = { canvas ->
+            shader.draw(
+                canvas,
+                recipe,
+                fit,
+                RectF(0f, 0f, width.toFloat(), height.toFloat()),
+                max(width, height).toFloat(),
+            )
+            painter.draw(canvas, drawn, fit, photo.width, photo.height)
+        }
+        // The whole page at once: one pass of the GPU and one read back. Strips only where the GPU refuses that size.
+        if (HardwareBuffer.isSupported(width, height, HardwareBuffer.RGBA_8888, 1, USAGE)) {
+            try {
+                return render(width, height, top = 0, page)
+            } catch (_: IOException) {
+                kotlin.coroutines.coroutineContext.ensureActive()
+            }
+        }
+        return inStrips(width, height, page)
+    }
+
+    private suspend fun inStrips(width: Int, height: Int, page: (Canvas) -> Unit): Bitmap {
         val result = createBitmap(width, height)
-        result.setHasAlpha(false)
         val target = Canvas(result)
         for (top in 0 until height step STRIP) {
             kotlin.coroutines.coroutineContext.ensureActive()
-            val strip = renderStrip(width, min(STRIP, height - top)) { canvas ->
-                canvas.translate(0f, -top.toFloat())
-                shader.draw(
-                    canvas,
-                    recipe,
-                    fit,
-                    RectF(0f, 0f, width.toFloat(), height.toFloat()),
-                    max(width, height).toFloat(),
-                )
-                painter.draw(canvas, drawn, fit, photo.width, photo.height)
-            }
+            val strip = render(width, min(STRIP, height - top), top, page)
             target.drawBitmap(strip, 0f, top.toFloat(), null)
             strip.recycle()
         }
         return result
     }
 
-    private suspend fun renderStrip(width: Int, height: Int, block: (Canvas) -> Unit): Bitmap {
-        val node = RenderNode("strip").apply { setPosition(0, 0, width, height) }
-        block(node.beginRecording())
+    /** [height] rows of the page, from row [top]. */
+    private suspend fun render(width: Int, height: Int, top: Int, page: (Canvas) -> Unit): Bitmap {
+        val node = RenderNode("page").apply { setPosition(0, 0, width, height) }
+        node.beginRecording().also { canvas ->
+            canvas.translate(0f, -top.toFloat())
+            page(canvas)
+        }
         node.endRecording()
         val srgb = ColorSpace.get(ColorSpace.Named.SRGB)
         HardwareBuffer.create(width, height, HardwareBuffer.RGBA_8888, 1, USAGE).use { buffer ->
@@ -137,7 +152,9 @@ class Renderer(
         const val WORKERS = 2
         const val STRIP = 1_024
         const val BYTES = 4.0
-        const val COPIES = 1.5
+
+        /** The page on the GPU and its copy read back. */
+        const val COPIES = 2.0
         const val MEMORY_SHARE = 0.4
         const val USAGE = HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE
     }
