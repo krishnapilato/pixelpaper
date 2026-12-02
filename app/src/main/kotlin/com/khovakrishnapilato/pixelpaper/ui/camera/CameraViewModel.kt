@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** The last shot, as the screen needs it: which row, which file. */
 data class LastShot(val id: Long, val path: String)
@@ -119,7 +120,16 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
     private suspend fun store() {
         val files = container.files
         val file = files.newShot()
-        capture.takePicture(ImageCapture.OutputFileOptions.Builder(file).build())
+        // A camera that closes half way must not leave the shutter busy for ever. Only here: decoding fails, it does
+        // not hang.
+        val taken = withTimeoutOrNull(SHOT_TIMEOUT_MILLIS) {
+            capture.takePicture(ImageCapture.OutputFileOptions.Builder(file).build())
+        }
+        if (taken == null) {
+            file.delete()
+            container.messages.post(R.string.camera_timeout)
+            return
+        }
 
         val stored = preference.value
         val folio = Folio(stored.nextFolio)
@@ -137,5 +147,6 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
 
     private companion object {
         const val JPEG_QUALITY = 97
+        const val SHOT_TIMEOUT_MILLIS = 15_000L
     }
 }

@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.khovakrishnapilato.pixelpaper.AppContainer
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.Limits
+import com.khovakrishnapilato.pixelpaper.data.edit.DraftStore
 import com.khovakrishnapilato.pixelpaper.data.edit.Edit
 import com.khovakrishnapilato.pixelpaper.data.edit.EditHistory
 import com.khovakrishnapilato.pixelpaper.data.edit.Mark
@@ -25,6 +26,9 @@ import java.io.File
 import java.io.IOException
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,8 +72,30 @@ class EditorViewModel(private val container: AppContainer, private val source: S
     val isUnreadable: Boolean get() = failed
     val inDocument: Boolean get() = source is DocumentSource
 
+    /** Where the unsaved edit of this photograph or page is kept. */
+    private val draftKey = if (source is DocumentSource) DraftStore.page(id) else DraftStore.photo(id)
+
+    /** The last step to keep on disk; written one at a time, the newest wins. */
+    private val unsaved = MutableStateFlow<EditHistory?>(null)
+
     init {
         viewModelScope.launch { open() }
+        viewModelScope.launch(Dispatchers.IO) {
+            unsaved.filterNotNull().collectLatest { steps ->
+                try {
+                    if (steps.isChanged) {
+                        container.drafts.write(
+                            draftKey,
+                            steps.current,
+                        )
+                    } else {
+                        container.drafts.delete(draftKey)
+                    }
+                } catch (_: IOException) {
+                    // A full disk: the edit on screen is not lost, only its copy for later.
+                }
+            }
+        }
     }
 
     private suspend fun open() {
@@ -79,7 +105,11 @@ class EditorViewModel(private val container: AppContainer, private val source: S
                 val photo = decode(File(shot.path))
                 Triple(photo, PaperMap.of(photo), container.marks.load(shot.recipe.marks))
             }
-            history = EditHistory.of(Edit(shot.recipe, marks))
+            val saved = Edit(shot.recipe, marks)
+            val draft = withContext(Dispatchers.IO) { container.drafts.read(draftKey) }
+            // Saved as it was, and the unsaved edit one undo away from it.
+            history = if (draft == null || draft == saved) EditHistory.of(saved) else EditHistory.of(saved).push(draft)
+            if (history.isChanged) container.messages.post(R.string.editor_restored)
             negative = Negative(bitmap, paper)
         } catch (failure: IOException) {
             container.messages.post(Work.describe(failure))
@@ -99,8 +129,14 @@ class EditorViewModel(private val container: AppContainer, private val source: S
 
     /** The finger lifted. */
     fun keep() {
-        draft?.let { history = history.push(it) }
+        draft?.let { step(history.push(it)) }
         draft = null
+    }
+
+    /** Every kept step goes to disk too. */
+    private fun step(next: EditHistory) {
+        history = next
+        unsaved.value = next
     }
 
     fun apply(change: (Recipe) -> Recipe) {
@@ -109,7 +145,7 @@ class EditorViewModel(private val container: AppContainer, private val source: S
     }
 
     fun setMarks(change: (List<Mark>) -> List<Mark>) {
-        history = history.push(edit.copy(marks = change(marks)))
+        step(history.push(edit.copy(marks = change(marks))))
         draft = null
     }
 
@@ -119,18 +155,18 @@ class EditorViewModel(private val container: AppContainer, private val source: S
 
     fun undo() {
         draft = null
-        history = history.undo()
+        step(history.undo())
     }
 
     fun redo() {
         draft = null
-        history = history.redo()
+        step(history.redo())
     }
 
     /** Back to the photograph as shot: a step like any other, so it can be undone. */
     fun reset() {
         draft = null
-        history = history.push(Edit())
+        step(history.push(Edit()))
     }
 
     fun save(everyPage: Boolean, onSaved: () -> Unit) {
@@ -142,11 +178,18 @@ class EditorViewModel(private val container: AppContainer, private val source: S
                 val recipe = final.recipe.copy(marks = name)
                 source.setRecipe(id, recipe)
                 if (everyPage && source is DocumentSource) source.adjustAll(recipe)
+                forget()
                 onSaved()
             } catch (failure: IOException) {
                 container.messages.post(Work.describe(failure))
             }
         }
+    }
+
+    /** Saved or discarded: there is nothing left to come back to. */
+    fun forget() {
+        unsaved.value = null
+        viewModelScope.launch(Dispatchers.IO) { container.drafts.delete(draftKey) }
     }
 
     fun copyAdjustments() {

@@ -36,6 +36,7 @@ class FileStore(
 ) {
     val originals = File(filesDir, "originals")
     val marks = File(filesDir, "marks")
+    val drafts = File(filesDir, "drafts")
     val thumbnails = File(cacheDir, "thumbnails")
     val outgoing = File(cacheDir, "outgoing")
     val incoming = File(cacheDir, "incoming")

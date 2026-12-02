@@ -74,7 +74,10 @@ fun EditorScreen(model: EditorViewModel, onBack: () -> Unit, modifier: Modifier 
             title = stringResource(R.string.editor_discard_title),
             text = stringResource(R.string.editor_discard_body),
             confirm = stringResource(R.string.editor_discard),
-            onConfirm = onBack,
+            onConfirm = {
+                model.forget()
+                onBack()
+            },
             onDismiss = { leaving = false },
         )
     }

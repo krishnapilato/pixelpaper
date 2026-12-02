@@ -142,6 +142,7 @@
     <string name="camera_permission_body">It is the only permission PixelPaper asks for. It locks the exposure and keeps the flash off.</string>
     <string name="camera_permission_allow">Allow camera</string>
     <string name="camera_permission_settings">Open settings</string>
+    <string name="camera_timeout">The camera did not answer. Try again.</string>
     <string name="camera_unavailable">The camera is not available.</string>
     <string name="camera_shutter">Take the shot</string>
     <string name="camera_locked">Exposure and white balance locked</string>
@@ -184,6 +185,7 @@
     <string name="editor_discard_title">Discard changes?</string>
     <string name="editor_discard_body">What you changed here will not be kept. The original stays as it is.</string>
     <string name="editor_discard">Discard</string>
+    <string name="editor_restored">Your unsaved changes are back</string>
     <string name="editor_flip">Flip</string>
     <string name="editor_perspective">Perspective</string>
     <string name="editor_perspective_off">Remove perspective</string>

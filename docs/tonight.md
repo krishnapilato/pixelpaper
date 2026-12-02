@@ -5,14 +5,14 @@ released the same evening.
 
 ## 1. Kotlin 2.5.0
 
-- [ ] `kotlin = "2.5.0"` in `gradle/libs.versions.toml`; the Compose compiler plugin follows it.
-- [ ] `languageVersion = KotlinVersion.KOTLIN_2_5` in `build.gradle.kts` (today it is pinned to 2.4).
-- [ ] KSP (Room): check that 2.3.14, or a newer one, supports Kotlin 2.5. It is the piece most likely to break.
-- [ ] Spotless and ktlint 1.8.0 read the code without complaints.
-- [ ] Gradle 9.9.3 is newer than the range Kotlin 2.5.0 is tested with (8.14–9.8.1): deprecation warnings are errors
+- [x] `kotlin = "2.5.0"` in `gradle/libs.versions.toml`; the Compose compiler plugin follows it.
+- [x] `languageVersion = KotlinVersion.KOTLIN_2_5` in `build.gradle.kts` (today it is pinned to 2.4).
+- [x] KSP (Room): check that 2.3.14, or a newer one, supports Kotlin 2.5. It is the piece most likely to break.
+- [x] Spotless and ktlint 1.8.0 read the code without complaints.
+- [x] Gradle 9.9.3 is newer than the range Kotlin 2.5.0 is tested with (8.14–9.8.1): deprecation warnings are errors
       here. If they appear, wait for 2.5.10 / 2.5.20 rather than lowering the severity.
-- [ ] Type inference changed (`EliminateSecondKindIncorporation`): run the full tests, not only the compiler.
-- [ ] Fix whatever the unused return value checker (now on by default) finds.
+- [x] Type inference changed (`EliminateSecondKindIncorporation`): run the full tests, not only the compiler.
+- [x] Fix whatever the unused return value checker (now on by default) finds.
 - [ ] Only stable features, no opt-ins. Name-based destructuring `(val title, val pages) = document` where it reads
       better. Before using guard conditions in `when`, non-local `break`/`continue`, explicit backing fields or
       context parameters, check their status on "Kotlin language features and proposals".
@@ -20,16 +20,16 @@ released the same evening.
 
 ## 2. Android 16 and up
 
-- [ ] `minSdk = 36` in `app/build.gradle.kts` and `benchmark/build.gradle.kts`.
-- [ ] Remove the two warnings about `minSdk` from `README.md` and `DECISIONS.md`.
-- [ ] Remove every `Build.VERSION.SDK_INT` check made useless by 36 (lint `ObsoleteSdkInt` lists them).
+- [x] `minSdk = 36` in `app/build.gradle.kts` and `benchmark/build.gradle.kts`.
+- [x] Remove the two warnings about `minSdk` from `README.md` and `DECISIONS.md`.
+- [x] Remove every `Build.VERSION.SDK_INT` check made useless by 36 (lint `ObsoleteSdkInt` lists them).
 
 ## 3. Nothing lost, nothing stuck
 
-- [ ] **Editor draft**: if Android kills the app during an edit, unsaved changes are lost today (only the table has a
+- [x] **Editor draft**: if Android kills the app during an edit, unsaved changes are lost today (only the table has a
       saved state). Keep the recipe being edited in the saved state, or as a draft row, every time a finger lifts.
       Test: edit, `adb shell am kill`, reopen.
-- [ ] **Shutter**: it stays busy until the shot is written. Give `store()` a time limit, so a camera that closes
+- [x] **Shutter**: it stays busy until the shot is written. Give `store()` a time limit, so a camera that closes
       without answering cannot leave it stuck. Only here: decoding fails, it does not hang.
 
 Do not: `RGB_565` thumbnails (bands on old paper, tiny saving at 384 px), `inBitmap` (an old `BitmapFactory` technique;
@@ -73,7 +73,7 @@ Check each against the official documentation and on real phones: some depend on
 
 ## 6. Google Play
 
-- [ ] Workflow step that builds `:app:bundleRelease` signed with the `ANDROID_KEYSTORE_*` secrets and uploads it as a
+- [x] Workflow step that builds `:app:bundleRelease` signed with the `ANDROID_KEYSTORE_*` secrets and uploads it as a
       workflow artifact.
 - [ ] Play Console, App integrity: the upload key SHA-256 must be
       `c11cb3a1f593441aff203f0c14aebfcd8f9b7d2c337dccf0754c4ae59339bb94`.

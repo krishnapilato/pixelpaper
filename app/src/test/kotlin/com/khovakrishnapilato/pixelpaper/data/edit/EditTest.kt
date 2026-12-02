@@ -90,6 +90,22 @@ class EditTest {
         assertThrows(IOException::class.java) { MarkCodec.read(bytes.copyOf(bytes.size - 3).inputStream()) }
     }
 
+    @get:org.junit.Rule
+    val folder = org.junit.rules.TemporaryFolder()
+
+    @Test
+    fun `an unsaved edit outlives the app, and a broken one is ignored`() {
+        val drafts = DraftStore(folder.newFolder("drafts"))
+        val edit = Edit(full, listOf(Mark(MarkTool.PEN, 1, 0.01f, listOf(MarkPoint(0.1f, 0.1f)))))
+        drafts.write(DraftStore.page(7), edit)
+        assertEquals(edit, drafts.read(DraftStore.page(7)))
+        assertEquals(null, drafts.read(DraftStore.photo(7)))
+        java.io.File(folder.root, "drafts/page-7").writeText("broken")
+        assertEquals(null, drafts.read(DraftStore.page(7)))
+        drafts.delete(DraftStore.page(7))
+        assertThrows(IllegalArgumentException::class.java) { drafts.read("../photo-1") }
+    }
+
     @Test
     fun `undo reaches back to the start`() {
         val steps = (1..5).map { Edit(Recipe(rotation = it * 90 % 360, straighten = it.toFloat())) }

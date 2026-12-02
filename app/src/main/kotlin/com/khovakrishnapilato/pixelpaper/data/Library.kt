@@ -10,6 +10,7 @@ import com.khovakrishnapilato.pixelpaper.data.db.KindTotal
 import com.khovakrishnapilato.pixelpaper.data.db.LibraryDatabase
 import com.khovakrishnapilato.pixelpaper.data.db.PageEntity
 import com.khovakrishnapilato.pixelpaper.data.db.TableItem
+import com.khovakrishnapilato.pixelpaper.data.edit.DraftStore
 import com.khovakrishnapilato.pixelpaper.data.edit.MarkStore
 import com.khovakrishnapilato.pixelpaper.data.edit.Recipe
 import com.khovakrishnapilato.pixelpaper.data.files.FileFormat
@@ -39,6 +40,7 @@ class Library(
     private val database: LibraryDatabase,
     private val files: FileStore,
     private val marks: MarkStore,
+    private val drafts: DraftStore,
     private val probe: ImageProbe,
     private val pdfPageCount: (File) -> Int,
     private val io: CoroutineDispatcher,
@@ -225,6 +227,7 @@ class Library(
         files.pruneThumbnails()
         withContext(io) {
             marks.deleteUnused(dao.allRecipes().mapNotNullTo(HashSet()) { it.marks }, olderThan)
+            drafts.deleteOlderThan(now - Duration.ofDays(Limits.TRASH_DAYS).toMillis())
         }
     }
 

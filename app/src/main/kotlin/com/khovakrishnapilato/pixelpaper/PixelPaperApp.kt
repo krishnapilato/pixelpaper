@@ -12,6 +12,7 @@ import coil3.SingletonImageLoader
 import com.khovakrishnapilato.pixelpaper.data.Library
 import com.khovakrishnapilato.pixelpaper.data.Settings
 import com.khovakrishnapilato.pixelpaper.data.db.LibraryDatabase
+import com.khovakrishnapilato.pixelpaper.data.edit.DraftStore
 import com.khovakrishnapilato.pixelpaper.data.edit.MarkStore
 import com.khovakrishnapilato.pixelpaper.data.edit.Recipe
 import com.khovakrishnapilato.pixelpaper.data.files.AndroidImageProbe
@@ -46,7 +47,8 @@ class AppContainer(app: Application) {
         freeSpace = { StatFs(app.filesDir.path).availableBytes },
     )
     val marks = MarkStore(files.marks)
-    val library = Library(LibraryDatabase.open(app), files, marks, AndroidImageProbe, PdfPages::count, io)
+    val drafts = DraftStore(files.drafts)
+    val library = Library(LibraryDatabase.open(app), files, marks, drafts, AndroidImageProbe, PdfPages::count, io)
     private val renderer = Renderer(AndroidImageProbe, marks, io) {
         val memory = ActivityManager.MemoryInfo()
         app.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
