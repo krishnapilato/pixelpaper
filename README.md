@@ -25,10 +25,6 @@ internet permission.
 **[Download the demo](https://github.com/krishnapilato/pixelpaper/releases/latest/download/PixelPaper-demo.apk)**, with
 sample sheets already on the table. On Google Play it arrives in closed testing in the coming days.
 
-> [!WARNING]
-> The app needs Android 16 or later, but the code still says `minSdk = 35` (Android 15): it moves to 36 in the next
-> update. Until then the APK of this release also installs on Android 15.
-
 Designed on paper and written by [Khova Krishna Pilato](https://www.linkedin.com/in/khovakrishnapilato/). Why things are
 the way they are: [DECISIONS.md](DECISIONS.md).
 

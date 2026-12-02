@@ -28,7 +28,7 @@ The only permission is the camera. There is no internet permission, so nothing l
 | `PixelPaper-demo.apk` | The same app with sample sheets already on the table. It installs next to the other one |
 | `SHA256SUMS.txt` | Checksums |
 
-Android 15 or later, 64-bit. Android warns about every app that does not come from a store: allow your browser to install it,
+Android 16 or later, 64-bit. Android warns about every app that does not come from a store: allow your browser to install it,
 and take the permission back afterwards. To check where a file was built: `gh attestation verify <file> -R krishnapilato/pixelpaper`.
 
 ## Not there yet

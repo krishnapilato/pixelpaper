@@ -23,7 +23,7 @@ android {
 
     defaultConfig {
         applicationId = "com.khovakrishnapilato.pixelpaper"
-        minSdk = 35
+        minSdk = 36
         targetSdk = 37
         // Above the last build of the Flutter app, or Play would refuse the update.
         versionCode = 26120101
@@ -54,7 +54,7 @@ android {
         }
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
-            // Every phone with Android 15 is 64-bit.
+            // Every phone with Android 16 is 64-bit.
             ndk.abiFilters += "arm64-v8a"
             isMinifyEnabled = true
             isShrinkResources = true

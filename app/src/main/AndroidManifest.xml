@@ -31,8 +31,7 @@
         android:memtagMode="async"
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.PixelPaper"
-        android:usesCleartextTraffic="false"
-        tools:targetApi="36">
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".MainActivity"

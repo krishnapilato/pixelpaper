@@ -10,7 +10,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 35
+        minSdk = 36
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Numbers from an emulator compare builds with each other, never with a phone.

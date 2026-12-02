@@ -59,6 +59,3 @@ list Greek; Tesseract needs 14 to 25 MB of language files. The app stays under 6
 **Android 16 and up.** Built for Android 17 (compiled against 37.2, targets 37), installable from Android 16, as the web page
 promises: the strictest settings of the manifest, such as `intentMatchingFlags`, exist only from 16. Lint's `NewApi` check
 keeps newer calls out. Shown running on Android 16 and 17.
-
-> [!WARNING]
-> Not yet in the code: `app/build.gradle.kts` still says `minSdk = 35` (Android 15). It moves to 36 in the next update.
