@@ -1,0 +1,37 @@
+name: Signing key
+description: Writes key.properties from the ANDROID_KEYSTORE_* secrets, and refuses to go on without them.
+
+inputs:
+  keystore-base64:
+    description: The keystore, in base64
+    required: true
+  keystore-password:
+    description: Password of the keystore
+    required: true
+  key-alias:
+    description: Alias of the upload key
+    required: true
+  key-password:
+    description: Password of the upload key
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
+        KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        KEY_ALIAS: ${{ inputs.key-alias }}
+        KEY_PASSWORD: ${{ inputs.key-password }}
+      run: |
+        for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+          test -n "${!name}" || { echo "::error::${name} is missing: nothing is ever signed with the debug key."; exit 1; }
+        done
+        echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+        {
+          echo "storeFile=$RUNNER_TEMP/release.jks"
+          echo "storePassword=$KEYSTORE_PASSWORD"
+          echo "keyAlias=$KEY_ALIAS"
+          echo "keyPassword=$KEY_PASSWORD"
+        } > key.properties
